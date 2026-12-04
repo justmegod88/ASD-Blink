@@ -2524,7 +2524,7 @@ body.popup-open #homeBtnMain{
   }
 </style>
 <style id="pvp-gif-interaction-v2">
-#pvpBig.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;width:min(49vw,270px);height:min(49vw,270px);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,94,184,.38),0 12px 35px rgba(12,66,108,.23),inset 0 0 12px #fff;backdrop-filter:none;animation:none;}
+#pvpBig.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-sizing:border-box;width:min(49vw,270px);height:min(49vw,270px);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,94,184,.38),0 12px 35px rgba(12,66,108,.23),inset 0 0 12px #fff;backdrop-filter:none;animation:none;}
 #pvpBig.dragging{cursor:grabbing;}
 #pvpBig:focus-visible{outline:3px solid #005eb8;outline-offset:3px;}
 #pvpBig img{pointer-events:none;-webkit-user-drag:none;transform:scale(1);}
@@ -3982,8 +3982,24 @@ body.popup-open #homeBtnMain{
         const point=mv.queryHotspot?.('hotspot-pvp-micro')?.canvasPosition;
         if(point && Number.isFinite(point.x) && Number.isFinite(point.y)){
           const rect=mv.getBoundingClientRect();
-          pvpBig.style.left=(rect.left+point.x)+'px';
-          pvpBig.style.top=(rect.top+point.y)+'px';
+          // Keep the complete magnifier on screen even when its 3D anchor
+          // approaches the rim. The sampled lens point itself stays unchanged.
+          const vv=window.visualViewport;
+          const left=vv?.offsetLeft ?? 0, top=vv?.offsetTop ?? 0;
+          const right=left+(vv?.width || document.documentElement.clientWidth);
+          const bottom=top+(vv?.height || document.documentElement.clientHeight);
+          const gap=8, halfW=pvpBig.offsetWidth/2, halfH=pvpBig.offsetHeight/2;
+          const clampCenter=(value,min,max)=>min<=max?Math.max(min,Math.min(max,value)):(min+max)/2;
+          const headerBottom=document.getElementById('missionBarWrap')?.getBoundingClientRect().bottom ?? top;
+          const panelTop=pvpOverlay.getBoundingClientRect().top;
+          const freeTop=Math.max(top,headerBottom)+gap+halfH;
+          const freeBottom=Math.min(bottom,panelTop)-gap-halfH;
+          const x=clampCenter(rect.left+point.x,left+gap+halfW,right-gap-halfW);
+          const y=freeTop<=freeBottom
+            ? clampCenter(rect.top+point.y,freeTop,freeBottom)
+            : clampCenter(rect.top+point.y,top+gap+halfH,bottom-gap-halfH);
+          pvpBig.style.left=x+'px';
+          pvpBig.style.top=y+'px';
         }
       }catch(e){}
       pvpMicroRAF=requestAnimationFrame(projectPVPMicro);
