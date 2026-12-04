@@ -4038,13 +4038,11 @@ body.popup-open #homeBtnMain{
       return false;
     }
     function resizePVPMicro(scale,fit=true){
-      const old=pvpMicroScale, unit=pvpMicroViewport();
-      pvpMicroScale=Math.max(0.27,Math.min(0.47,scale));
-      pvpBig.style.setProperty('--pvp-micro-size',Math.min(250,unit*pvpMicroScale)+'px');
-      if(fit && !fitPVPMicroAnchor() && pvpMicroScale>old){
-        pvpMicroScale=old;
-        pvpBig.style.setProperty('--pvp-micro-size',Math.min(250,unit*old)+'px');
-      }
+      const unit=pvpMicroViewport();
+      pvpMicroScale=Math.max(0.27,Math.min(0.49,scale));
+      pvpBig.style.setProperty('--pvp-micro-size',Math.min(260,unit*pvpMicroScale)+'px');
+      // Resize is never vetoed by a failed mesh hit; try to shift inward instead.
+      if(fit)fitPVPMicroAnchor();
     }
     function projectPVPMicro(){
       if(!pvpOn || !pvpBig.classList.contains('show')){pvpMicroRAF=0;return;}
@@ -4100,7 +4098,7 @@ body.popup-open #homeBtnMain{
       pvpMicroOffset={x:p.x-r.left-r.width/2,y:p.y-r.top-r.height/2};
     }
     pvpBig?.addEventListener('pointerdown',e=>{
-      if(pvpMicroPointers.size>=2)return;
+      if(e.pointerType==='touch'||pvpMicroPointers.size>=2)return;
       e.preventDefault();e.stopPropagation();
       pvpMicroPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
       try{pvpBig.setPointerCapture(e.pointerId);}catch(err){}
@@ -4110,7 +4108,7 @@ body.popup-open #homeBtnMain{
       }else pvpMicroRebaseDrag();
     });
     pvpBig?.addEventListener('pointermove',e=>{
-      if(!pvpMicroPointers.has(e.pointerId))return;
+      if(e.pointerType==='touch'||!pvpMicroPointers.has(e.pointerId))return;
       e.preventDefault();e.stopPropagation();
       pvpMicroPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(pvpMicroPinch && pvpMicroPointers.size===2){
@@ -4120,7 +4118,7 @@ body.popup-open #homeBtnMain{
       }
     });
     function finishPVPMicroDrag(e){
-      if(!pvpMicroPointers.has(e.pointerId))return;
+      if(e.pointerType==='touch'||!pvpMicroPointers.has(e.pointerId))return;
       e.stopPropagation();
       pvpMicroPointers.delete(e.pointerId);pvpMicroPinch=null;
       if(pvpMicroPointers.size)pvpMicroRebaseDrag();
@@ -4129,6 +4127,41 @@ body.popup-open #homeBtnMain{
     pvpBig?.addEventListener('pointerup',finishPVPMicroDrag);
     pvpBig?.addEventListener('pointercancel',finishPVPMicroDrag);
     pvpBig?.addEventListener('lostpointercapture',finishPVPMicroDrag);
+    // Native touch handling keeps two-finger resizing reliable in iOS Safari/WKWebView.
+    function syncPVPMicroTouches(e){
+      pvpMicroPointers.clear();
+      for(const t of Array.from(e.targetTouches).slice(0,2)){
+        pvpMicroPointers.set(t.identifier,{x:t.clientX,y:t.clientY});
+      }
+    }
+    pvpBig?.addEventListener('touchstart',e=>{
+      e.preventDefault();e.stopPropagation();
+      syncPVPMicroTouches(e);
+      pvpBig.classList.add('dragging');
+      if(pvpMicroPointers.size===2){
+        pvpMicroPinch={distance:Math.max(1,pvpMicroDistance()),scale:pvpMicroScale};
+      }else{pvpMicroPinch=null;pvpMicroRebaseDrag();}
+    },{passive:false});
+    pvpBig?.addEventListener('touchmove',e=>{
+      e.preventDefault();e.stopPropagation();
+      syncPVPMicroTouches(e);
+      if(pvpMicroPointers.size===2){
+        if(!pvpMicroPinch)pvpMicroPinch={distance:Math.max(1,pvpMicroDistance()),scale:pvpMicroScale};
+        resizePVPMicro(pvpMicroPinch.scale*pvpMicroDistance()/pvpMicroPinch.distance);
+      }else if(pvpMicroPointers.size===1){
+        if(pvpMicroPinch){pvpMicroPinch=null;pvpMicroRebaseDrag();}
+        const p=pvpMicroPointers.values().next().value;
+        setPVPMicroAnchor(p.x-pvpMicroOffset.x,p.y-pvpMicroOffset.y);
+      }
+    },{passive:false});
+    function finishPVPMicroTouch(e){
+      e.preventDefault();e.stopPropagation();
+      syncPVPMicroTouches(e);pvpMicroPinch=null;
+      if(pvpMicroPointers.size===1)pvpMicroRebaseDrag();
+      if(!pvpMicroPointers.size)pvpBig.classList.remove('dragging');
+    }
+    pvpBig?.addEventListener('touchend',finishPVPMicroTouch,{passive:false});
+    pvpBig?.addEventListener('touchcancel',finishPVPMicroTouch,{passive:false});
     pvpBig?.addEventListener('click',e=>e.stopPropagation());
     pvpBig?.addEventListener('wheel',e=>{
       e.preventDefault();e.stopPropagation();
