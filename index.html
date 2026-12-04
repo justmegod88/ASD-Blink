@@ -393,14 +393,15 @@
     }
     #pvpThumb{
       display:block;
-      width:88px;
-      height:88px;
-      object-fit:contain;
-      flex:0 0 88px;
+      width:104px;
+      height:104px;
+      object-fit:cover;
+      object-position:center;
+      flex:0 0 104px;
+      box-sizing:border-box;
       border-radius:18px;
-      background:linear-gradient(180deg, rgba(234,243,255,.95) 0%, rgba(255,255,255,.95) 100%);
-      box-shadow:inset 0 0 0 1px rgba(189,209,245,.9);
-      padding:8px;
+      border:1px solid rgba(189,209,245,.9);
+      padding:0;
     }
     #pvpText{
       flex:1 1 auto;
@@ -1402,11 +1403,11 @@
         align-items:center;
       }
       #pvpThumb{
-        width:72px;
-        height:72px;
-        flex-basis:72px;
+        width:84px;
+        height:84px;
+        flex-basis:84px;
         border-radius:16px;
-        padding:6px;
+        padding:0;
       }
       #pvpText{
         font-size:13px;
@@ -4008,6 +4009,7 @@ body.popup-open #homeBtnMain{
     let pvpMicroRAF = 0, pvpMicroOffset = {x:0,y:0};
     const pvpMicroPointers = new Map();
     let pvpMicroPinch = null, pvpMicroScale = 0.37;
+    let pvpMicroNeedsCenter = false, pvpMicroCenterDeadline = 0;
     function pvpMicroViewport(){
       return Math.min(window.visualViewport?.width || document.documentElement.clientWidth,
         window.visualViewport?.height || document.documentElement.clientHeight);
@@ -4049,6 +4051,7 @@ body.popup-open #homeBtnMain{
       }catch(e){return false;}
     }
     function setPVPMicroAnchor(x,y){
+      pvpMicroNeedsCenter=false;
       let hit=pvpMicroSafeHit(x,y);
       if(hit)return pvpMicroCommitHit(hit);
       const from=pvpMicroAnchorPoint();
@@ -4082,11 +4085,22 @@ body.popup-open #homeBtnMain{
       pvpMicroScale=Math.max(0.27,Math.min(0.49,scale));
       pvpBig.style.setProperty('--pvp-micro-size',Math.min(260,unit*pvpMicroScale)+'px');
       // Resize is never vetoed by a failed mesh hit; try to shift inward instead.
-      if(fit)fitPVPMicroAnchor();
+      if(fit){pvpMicroNeedsCenter=false;fitPVPMicroAnchor();}
     }
     function projectPVPMicro(){
       if(!pvpOn || !pvpBig.classList.contains('show')){pvpMicroRAF=0;return;}
       try{
+        if(pvpMicroNeedsCenter){
+          const rect=mv.getBoundingClientRect();
+          const headerBottom=document.getElementById('missionBarWrap')?.getBoundingClientRect().bottom ?? rect.top;
+          const panelTop=pvpOverlay.getBoundingClientRect().top;
+          const x=rect.left+rect.width/2;
+          const y=(Math.max(rect.top,headerBottom)+Math.min(rect.bottom,panelTop))/2;
+          // Anchor to the visible lens center instead of the old upper hotspot.
+          const hit=pvpMicroSafeHit(x,y);
+          if(hit && pvpMicroCommitHit(hit))pvpMicroNeedsCenter=false;
+          else if(performance.now()>pvpMicroCenterDeadline)pvpMicroNeedsCenter=false;
+        }
         const point=mv.queryHotspot?.('hotspot-pvp-micro')?.canvasPosition;
         if(point && Number.isFinite(point.x) && Number.isFinite(point.y)){
           const rect=mv.getBoundingClientRect();
@@ -4116,12 +4130,15 @@ body.popup-open #homeBtnMain{
       stopPVPMicro();
       try{mv.updateHotspot?.({name:'hotspot-pvp-micro',position:'0m 0.03498818m 0.00941125m',normal:'0m 0m 1m'});}catch(e){}
       resizePVPMicro(0.37,false);
-      pvpBig.style.left='50%';pvpBig.style.top='48%';
+      pvpBig.style.left='50%';pvpBig.style.top='50%';
+      pvpMicroNeedsCenter=true;
+      pvpMicroCenterDeadline=performance.now()+500;
       pvpMicroRAF=requestAnimationFrame(projectPVPMicro);
     }
     function stopPVPMicro(){
       if(pvpMicroRAF)cancelAnimationFrame(pvpMicroRAF);
       pvpMicroRAF=0;
+      pvpMicroNeedsCenter=false;
       const ids=[...pvpMicroPointers.keys()];
       pvpMicroPointers.clear();pvpMicroPinch=null;
       for(const id of ids){try{pvpBig.releasePointerCapture(id);}catch(e){}}
