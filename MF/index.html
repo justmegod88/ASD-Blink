@@ -1005,6 +1005,20 @@
       #detailPage .messageTitle{font-size:13px;}
       #detailPage #openVisionBtn{font-size:16px;min-height:55px;}
     }
+    /* Extra illustrative blur for the approved static sample compositions. */
+    #detailPage #screen.sample-near .layer.near-blurred{
+      -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.3%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M32%2037%20L65%2038%20L83%2096%20L78%20100%20L27%20100%20L30%2079%20L36%2079%20Z%22%20fill%3D%22white%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E");
+      mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.3%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M32%2037%20L65%2038%20L83%2096%20L78%20100%20L27%20100%20L30%2079%20L36%2079%20Z%22%20fill%3D%22white%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E");
+      -webkit-mask-size:100% 100%;mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    }
+    #detailPage #screen.sample-far .layer.blurred{
+      opacity:var(--blur-opacity);
+      -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.8%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%200%20H100%20V56%20L83%2056%20L72%2053%20L65%2036%20L32%2035%20L31%2056%20L0%2056%20V29%20H29%20V5%20H7%20V29%20H0%20Z%22%20fill%3D%22white%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E");
+      mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.8%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%200%20H100%20V56%20L83%2056%20L72%2053%20L65%2036%20L32%2035%20L31%2056%20L0%2056%20V29%20H29%20V5%20H7%20V29%20H0%20Z%22%20fill%3D%22white%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E");
+      -webkit-mask-size:100% 100%;mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    }
     /* Live relative-depth mask: preserve the original camera layers as fallback. */
     #detailPage #screen.mf-scene-unavailable::after{content:"원본 시야 이미지 로딩 불가";position:absolute;inset:0;display:grid;place-items:center;color:#dce7f5;background:#142c45;font-size:13px;font-weight:600;z-index:1001;pointer-events:none;}
     #detailPage #depthStatus{display:none;position:absolute;top:9px;right:9px;z-index:1000;background:rgba(10,35,60,.85);color:#fff;border:1px solid rgba(255,255,255,.38);border-radius:8px;padding:5px 8px;font-size:10px;font-weight:650;pointer-events:none;line-height:1.3;}
@@ -1603,7 +1617,7 @@ self.onmessage=async({data})=>{
     }
 
     function updateVisionEffect(pupilMM, opticMM, forcedState = null) {
-      screen.classList.remove('mask-overall','mask-periphery','mask-edge-only','fishbowl');
+      screen.classList.remove('mask-overall','mask-periphery','mask-edge-only','fishbowl','sample-near','sample-far');
       const actualState = getRelationState(pupilMM, opticMM);
       const state = forcedState || actualState;
       const gap = Math.abs(pupilMM - opticMM);
@@ -1636,11 +1650,15 @@ self.onmessage=async({data})=>{
 
       if (!usingCamera) {
         if (state === 'pupilGreater') {
-          screen.classList.add('mask-edge-only');
-          screen.style.setProperty('--blur-amt', `${4 + (strength * 1.5)}px`);
-          screen.style.setProperty('--edge-blur-opacity', `${0.10 + (strength * 0.04)}`);
-          screen.style.setProperty('--edge-clear-stop', `${82 - (strength * 3)}%`);
-          screen.style.setProperty('--edge-soft-start', `${91 - (strength * 2)}%`);
+          screen.classList.add('mask-edge-only','sample-near');
+          screen.style.setProperty('--blur-amt', `${5 + strength * 2}px`);
+          screen.style.setProperty('--edge-blur-opacity', '0.16');
+          screen.style.setProperty('--near-blur-amt', `${7 + strength * 3}px`);
+          screen.style.setProperty('--near-blur-opacity', '0.94');
+        } else {
+          screen.classList.add('sample-far');
+          screen.style.setProperty('--blur-amt', `${7 + strength * 4}px`);
+          screen.style.setProperty('--blur-opacity', '0.94');
         }
         return;
       }
@@ -1651,14 +1669,14 @@ self.onmessage=async({data})=>{
         screen.style.setProperty('--blur-opacity', `${0.62 + (strength * 0.26)}`);
         screen.style.setProperty('--clear-stop', `${56 - (strength * 9)}%`);
         screen.style.setProperty('--blur-start', `${69 - (strength * 7)}%`);
-        screen.style.setProperty('--near-blur-amt', `${14 + (strength * 12)}px`);
-        screen.style.setProperty('--near-blur-opacity', `${0.68 + (strength * 0.18)}`);
+        screen.style.setProperty('--near-blur-amt', `${20 + (strength * 13)}px`);
+        screen.style.setProperty('--near-blur-opacity', `${0.88 + (strength * 0.10)}`);
         return;
       }
 
       screen.classList.add('mask-overall');
-      screen.style.setProperty('--blur-amt', `${13 + (strength * 14)}px`);
-      screen.style.setProperty('--blur-opacity', `${0.48 + (strength * 0.40)}`);
+      screen.style.setProperty('--blur-amt', `${19 + (strength * 14)}px`);
+      screen.style.setProperty('--blur-opacity', `${0.85 + (strength * 0.13)}`);
     }
 
     function renderModalPreview() {
