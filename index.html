@@ -2523,6 +2523,17 @@ body.popup-open #homeBtnMain{
     }
   }
 </style>
+<style id="pvp-micro-interaction-v1">
+#pvpBig.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;width:min(49vw,270px);height:min(49vw,270px);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,94,184,.38),0 12px 35px rgba(12,66,108,.23),inset 0 0 12px #fff;backdrop-filter:none;animation:none;}
+#pvpBig.dragging{cursor:grabbing;}
+#pvpBig:focus-visible{outline:3px solid #005eb8;outline-offset:3px;}
+#pvpMicroSvg{width:100%;height:100%;display:block;pointer-events:none;}
+.pvp-water-float{animation:pvpHydrate 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center;}
+@keyframes pvpHydrate{0%{transform:translate(var(--dx),var(--dy)) scale(.91);}60%,100%{transform:translate(0,0) scale(1);}}
+#pvpDragHint{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;background:rgba(249,253,255,.91);color:#075780;border:1px solid rgba(0,94,184,.14);border-radius:99px;font-size:10px;font-weight:750;pointer-events:none;box-shadow:0 2px 7px #174f7420;}
+#pvpDragHint span{font-size:13px;margin-right:3px;}
+@media(prefers-reduced-motion:reduce){.pvp-water-float{animation:none;}}
+</style>
 </head>
 <body>
 <div id="missionBarWrap">
@@ -2569,8 +2580,24 @@ body.popup-open #homeBtnMain{
 </div>
 <div id="thHint"></div>
 </div>
-<div id="pvpBig">
-<img alt="PVP Big" id="pvpBigImg" onerror="this.onerror=null; this.src='PVP.png';" src="https://d1qldkl5c71vyf.cloudfront.net/astig/PVP.gif"/>
+<div id="pvpBig" tabindex="0" role="group" aria-label="PVP 수분 유지 확대경. 드래그하거나 방향키로 이동">
+<svg id="pvpMicroSvg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<radialGradient id="pvpMicroBg" cx=".35" cy=".25" r=".85"><stop stop-color="#f0fbff"/><stop offset=".65" stop-color="#b9dce9"/><stop offset="1" stop-color="#81afc7"/></radialGradient>
+<linearGradient id="pvpFiber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fcff"/><stop offset=".48" stop-color="#d8edf7"/><stop offset="1" stop-color="#9cbdd3"/></linearGradient>
+<radialGradient id="pvpDroplet" cx=".3" cy=".24" r=".8"><stop stop-color="#f3ffff"/><stop offset=".35" stop-color="#7be6ee"/><stop offset="1" stop-color="#119aba"/></radialGradient>
+<radialGradient id="pvpGlassVignette"><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e9fbff" stop-opacity=".55"/></radialGradient>
+</defs>
+<rect width="240" height="240" fill="url(#pvpMicroBg)"/>
+<g opacity=".8"><path d="M-30 32 C50 90 135 20 285 160" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M-30 32 C50 90 135 20 285 160" fill="none" stroke="url(#pvpFiber)" stroke-width="14" stroke-linecap="round"/><path d="M-25 146 C70 48 160 164 270 55" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M-25 146 C70 48 160 164 270 55" fill="none" stroke="url(#pvpFiber)" stroke-width="11" stroke-linecap="round"/><path d="M31 -20 C12 66 143 105 91 270" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M31 -20 C12 66 143 105 91 270" fill="none" stroke="url(#pvpFiber)" stroke-width="14" stroke-linecap="round"/><path d="M192 -20 C132 62 217 140 178 270" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M192 -20 C132 62 217 140 178 270" fill="none" stroke="url(#pvpFiber)" stroke-width="11" stroke-linecap="round"/><path d="M-20 215 C68 155 170 242 272 158" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M-20 215 C68 155 170 242 272 158" fill="none" stroke="url(#pvpFiber)" stroke-width="14" stroke-linecap="round"/><path d="M72 -30 C135 42 54 115 250 135" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M72 -30 C135 42 54 115 250 135" fill="none" stroke="url(#pvpFiber)" stroke-width="11" stroke-linecap="round"/><path d="M-20 85 C85 118 122 42 260 12" fill="none" stroke="#477fa8" stroke-opacity=".13" stroke-width="19" stroke-linecap="round"/><path d="M-20 85 C85 118 122 42 260 12" fill="none" stroke="url(#pvpFiber)" stroke-width="14" stroke-linecap="round"/></g>
+<g><circle cx="49" cy="77" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="47.2" cy="75" r="2.2" fill="#a7f4fa"/><g transform="translate(49 77)"><g class="pvp-water-float" style="--dx:-5px;--dy:-5px;animation-delay:-0s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="100" cy="56" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="98.2" cy="54" r="2.2" fill="#a7f4fa"/><g transform="translate(100 56)"><g class="pvp-water-float" style="--dx:5px;--dy:4px;animation-delay:-0.47s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="145" cy="83" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="143.2" cy="81" r="2.2" fill="#a7f4fa"/><g transform="translate(145 83)"><g class="pvp-water-float" style="--dx:-5px;--dy:4px;animation-delay:-0.94s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="191" cy="104" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="189.2" cy="102" r="2.2" fill="#a7f4fa"/><g transform="translate(191 104)"><g class="pvp-water-float" style="--dx:5px;--dy:-5px;animation-delay:-1.41s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="83" cy="137" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="81.2" cy="135" r="2.2" fill="#a7f4fa"/><g transform="translate(83 137)"><g class="pvp-water-float" style="--dx:-5px;--dy:4px;animation-delay:-1.88s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="131" cy="160" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="129.2" cy="158" r="2.2" fill="#a7f4fa"/><g transform="translate(131 160)"><g class="pvp-water-float" style="--dx:5px;--dy:4px;animation-delay:-2.3499999999999996s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="189" cy="175" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="187.2" cy="173" r="2.2" fill="#a7f4fa"/><g transform="translate(189 175)"><g class="pvp-water-float" style="--dx:-5px;--dy:-5px;animation-delay:-2.82s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="49" cy="189" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="47.2" cy="187" r="2.2" fill="#a7f4fa"/><g transform="translate(49 189)"><g class="pvp-water-float" style="--dx:5px;--dy:4px;animation-delay:-3.29s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g><g><circle cx="161" cy="36" r="7.5" fill="#007a9c" stroke="#bff8ff" stroke-width="1.2"/><circle cx="159.2" cy="34" r="2.2" fill="#a7f4fa"/><g transform="translate(161 36)"><g class="pvp-water-float" style="--dx:-5px;--dy:4px;animation-delay:-3.76s"><circle cx="11" cy="-11" r="6.5" fill="url(#pvpDroplet)"/><circle cx="-10" cy="10" r="4.8" fill="url(#pvpDroplet)"/><circle cx="15" cy="5" r="3.5" fill="url(#pvpDroplet)"/></g></g></g>
+<circle cx="120" cy="120" r="119" fill="url(#pvpGlassVignette)"/>
+<g font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="11.5" font-weight="800" fill="#103b56">
+<path d="M100 56 L124 37 L145 37" stroke="#106782" stroke-width="1.1" fill="none"/><rect x="145" y="26" width="39" height="22" rx="8" fill="#f5fdff" fill-opacity=".92"/><text x="164.5" y="41" text-anchor="middle">PVP</text>
+<path d="M202 93 L215 114 L215 126" stroke="#106782" stroke-width="1.1" fill="none"/><rect x="194" y="126" width="42" height="22" rx="8" fill="#f5fdff" fill-opacity=".92"/><text x="215" y="141" text-anchor="middle">수분</text>
+</g>
+</svg>
+<div id="pvpDragHint"><span aria-hidden="true">↔</span> 확대경 이동</div>
 </div>
 <div id="pvpOverlay">
 <button aria-label="닫기" id="pvpCloseBtn" type="button">×</button>
@@ -2858,6 +2885,7 @@ body.popup-open #homeBtnMain{
 <script nomodule="" src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
 <model-viewer camera-controls="" camera-orbit="0deg 100deg 2.6m" camera-target="0m 0.015m 0m" environment-image="neutral" exposure="1.35" id="mv" interaction-prompt="none" shadow-intensity="0" src="lens_clear.glb" tone-mapping="aces" touch-action="pan-y">
 <span slot="hotspot-blue-ray-center" data-position="0.00000000m 0.01998818m 0.01281169m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
+<span slot="hotspot-pvp-micro" data-position="0.00000000m 0.03498818m 0.00941125m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
 <span slot="hotspot-blue-axis-base" data-position="0.00000000m 0.01998818m -0.01258875m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
 </model-viewer>
 <div id="lensDragHint" aria-hidden="true"><span>←</span><span>→</span></div>
@@ -3061,6 +3089,7 @@ body.popup-open #homeBtnMain{
       pvpSimOverlay?.setAttribute('aria-hidden', 'true');
       pvpOverlay.classList.toggle('show', show);
       pvpBig.classList.toggle('show', show);
+      if(show) startPVPMicro(); else stopPVPMicro();
       if(pvpConfirm){
         pvpConfirm.style.display = 'none';
       }
@@ -3931,7 +3960,7 @@ body.popup-open #homeBtnMain{
       if(pvpOn){
         resetCameraToModeDefault('lens');
         setPVPState('on');
-        setTimeout(()=>{ zoomInForPVP(); showPVP(true); syncMissionUI(); syncPackshot(); }, 140);
+        setTimeout(()=>{ if(!pvpOn)return; zoomInForPVP(); showPVP(true); syncMissionUI(); syncPackshot(); }, 140);
       }else{
         closePVP(false);
       }
@@ -3944,7 +3973,68 @@ body.popup-open #homeBtnMain{
     pvpConfirm?.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); confirmPVP(); } });
     pvpCloseBtn?.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); closePVP(false); });
     pvpCloseBtn?.addEventListener('touchend', (e)=>{ e.preventDefault(); e.stopPropagation(); closePVP(false); }, { passive:false });
-    pvpBig?.addEventListener('click', (e)=>{ e.stopPropagation(); confirmPVP(); });
+    // Interactive micrograph is anchored to the actual 3D lens mesh.
+    let pvpMicroRAF = 0, pvpMicroPointer = null, pvpMicroOffset = {x:0,y:0};
+    function setPVPMicroAnchor(x,y){
+      try{
+        const hit = mv.positionAndNormalFromPoint?.(x,y);
+        if(!hit || !hit.position || !hit.normal) return false;
+        const p=hit.position, n=hit.normal;
+        if(![p.x,p.y,p.z,n.x,n.y,n.z].every(Number.isFinite)) return false;
+        mv.updateHotspot({name:'hotspot-pvp-micro',position:`${p.x}m ${p.y}m ${p.z}m`,normal:`${n.x}m ${n.y}m ${n.z}m`});
+        return true;
+      }catch(e){return false;}
+    }
+    function projectPVPMicro(){
+      if(!pvpOn || !pvpBig.classList.contains('show')){pvpMicroRAF=0;return;}
+      try{
+        const point=mv.queryHotspot?.('hotspot-pvp-micro')?.canvasPosition;
+        if(point && Number.isFinite(point.x) && Number.isFinite(point.y)){
+          const rect=mv.getBoundingClientRect();
+          pvpBig.style.left=(rect.left+point.x)+'px';
+          pvpBig.style.top=(rect.top+point.y)+'px';
+        }
+      }catch(e){}
+      pvpMicroRAF=requestAnimationFrame(projectPVPMicro);
+    }
+    function startPVPMicro(){
+      stopPVPMicro();
+      try{mv.updateHotspot?.({name:'hotspot-pvp-micro',position:'0m 0.03498818m 0.00941125m',normal:'0m 0m 1m'});}catch(e){}
+      pvpBig.style.left='50%';pvpBig.style.top='48%';
+      pvpMicroRAF=requestAnimationFrame(projectPVPMicro);
+    }
+    function stopPVPMicro(){
+      if(pvpMicroRAF)cancelAnimationFrame(pvpMicroRAF);
+      pvpMicroRAF=0;
+      if(pvpMicroPointer!==null){try{pvpBig.releasePointerCapture(pvpMicroPointer);}catch(e){}}
+      pvpMicroPointer=null;pvpBig.classList.remove('dragging');
+    }
+    pvpBig?.addEventListener('pointerdown',e=>{
+      if(pvpMicroPointer!==null)return;
+      e.preventDefault();e.stopPropagation();
+      const r=pvpBig.getBoundingClientRect();
+      pvpMicroOffset={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+      pvpMicroPointer=e.pointerId;pvpBig.setPointerCapture(e.pointerId);pvpBig.classList.add('dragging');
+    });
+    pvpBig?.addEventListener('pointermove',e=>{
+      if(e.pointerId!==pvpMicroPointer)return;
+      e.preventDefault();e.stopPropagation();
+      setPVPMicroAnchor(e.clientX-pvpMicroOffset.x,e.clientY-pvpMicroOffset.y);
+    });
+    function finishPVPMicroDrag(e){
+      if(e.pointerId!==pvpMicroPointer)return;
+      e.stopPropagation();pvpMicroPointer=null;pvpBig.classList.remove('dragging');
+    }
+    pvpBig?.addEventListener('pointerup',finishPVPMicroDrag);
+    pvpBig?.addEventListener('pointercancel',finishPVPMicroDrag);
+    pvpBig?.addEventListener('lostpointercapture',finishPVPMicroDrag);
+    pvpBig?.addEventListener('click',e=>e.stopPropagation());
+    pvpBig?.addEventListener('keydown',e=>{
+      const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
+      if(!delta)return;e.preventDefault();e.stopPropagation();
+      const r=pvpBig.getBoundingClientRect();
+      setPVPMicroAnchor(r.left+r.width/2+delta[0],r.top+r.height/2+delta[1]);
+    });
     pvpOverlay?.addEventListener('click', (e)=>{ e.stopPropagation(); });
     pvpVisionOpen?.addEventListener('click', (e)=>{ e.stopPropagation(); openPVPSimulator(); });
     pvpVisionOpen?.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPVPSimulator(); } });
