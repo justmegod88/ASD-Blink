@@ -2536,7 +2536,7 @@ body.popup-open #homeBtnMain{
 #asdOverlay.camera-on #asdVisionPreview{display:none;}
 #asdVisionPreview .asdVisionTitle{font-size:clamp(9px,2.6vw,12px);font-weight:750;line-height:1.2;white-space:nowrap;}
 #asdVisionPreview .asdVisionSample{overflow:hidden;margin:5px 0 0;background:#f5f9fd;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:10px 7px;min-height:38px;box-sizing:border-box;}
-#asdVisionSampleImage{display:block;width:100%;height:clamp(20px,6vw,30px);object-fit:contain;transition:filter .22s ease;filter:blur(2px);}
+#asdVisionSampleImage{display:block;width:100%;height:clamp(20px,6vw,30px);object-fit:contain;transition:filter .22s ease;filter:brightness(0) saturate(100%) invert(12%) sepia(71%) saturate(1546%) hue-rotate(194deg) brightness(92%) contrast(98%) blur(var(--asd-vision-blur,2px));}
 @media(max-width:380px){#asdVisionPreview{top:9px;right:9px;padding:6px 5px 5px;border-radius:12px;}}
 </style>
 <style id="prism-clear-label-layer-v2">
@@ -4642,7 +4642,7 @@ function initASDPatch(){
       const sample=document.getElementById('asdVisionSampleImage');
       if(!sample)return;
       const blur=Math.abs(asdAngleValue)===0?0:getBlur()*0.67;
-      sample.style.filter=`blur(${blur.toFixed(2)}px)`;
+      sample.style.setProperty('--asd-vision-blur',`${blur.toFixed(2)}px`);
     }
     function applyCameraFilter(){
       if (!asdCameraVideo) return;
