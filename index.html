@@ -2532,8 +2532,9 @@ body.popup-open #homeBtnMain{
 #pvpDragHint span{font-size:13px;margin-right:3px;}
 </style>
 <style id="asd-camera-flow-v1">
-#asdOverlay.camera-on.asd-landing #asdCameraGuide,#asdOverlay.camera-on.asd-landing #asdActiveZones{animation:asdLensArrival 850ms cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 52%;}
-@keyframes asdLensArrival{0%{transform:translate(27%,-36%) scale(.40) rotate(-12deg);opacity:0;}35%{opacity:1;}78%{transform:translate(0,2%) scale(1.035) rotate(1deg);opacity:1;}100%{transform:translate(0,0) scale(1) rotate(0);opacity:1;}}
+#asdOverlay.camera-on.asd-landing #asdCameraGuide,#asdOverlay.camera-on.asd-landing #asdActiveZones{animation:asdLensArrival 1350ms ease-out both;transform-origin:50% 52%;}
+@keyframes asdLensArrival{0%,58%{opacity:0;}82%{opacity:.65;}100%{opacity:1;}}
+#asdOverlay.camera-on.asd-landing #asdAngleBadge{opacity:0;}
 #asdOverlay.asd-landing #asdStatusText{visibility:hidden;}
 #asdOverlay.asd-result-hold #asdMiniFace{display:none;}
 #asdOverlay.asd-result-hold #asdAngleBadge{color:#16804b;}
@@ -4613,16 +4614,21 @@ function initASDPatch(){
     }
     async function playASDLensArrival(epoch){
       asdLanding=true;asdOverlay.classList.add('asd-landing');updateModeUI();
-      if(asdLensImg?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const t=getComputedStyle(asdLensImg).transform;
-        const final=t==='none'?'translate(0,0)':t;
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(asdLensImg?.animate && !reduced){
+        const computed=getComputedStyle(asdLensImg);
+        const final=computed.transform==='none'?'translate(0,0)':computed.transform;
+        const opacity=Number(computed.opacity)||.70;
+        // A near, softly defocused lens moves away from the viewer toward
+        // the optical center, straightening its tilt without a cartoon bounce.
         asdLandingAnimation=asdLensImg.animate([
-          {transform:final+' translate(35%,-60%) scale(.40) rotate(-12deg)',opacity:0},
-          {transform:final+' translate(0,2%) scale(1.035)',opacity:.70,offset:.78},
-          {transform:final,opacity:.70}
-        ],{duration:850,easing:'cubic-bezier(.2,.75,.25,1)'});
+          {transform:final+' perspective(700px) translate3d(5%,-12%,0) rotateX(22deg) rotateY(-15deg) scale(1.32)',opacity:0,filter:'saturate(1.08) contrast(1.06) blur(3px)',offset:0,easing:'ease-out'},
+          {transform:final+' perspective(700px) translate3d(3%,-7%,0) rotateX(15deg) rotateY(-10deg) scale(1.19)',opacity:opacity*.68,filter:'saturate(1.08) contrast(1.06) blur(1.4px)',offset:.28,easing:'ease-out'},
+          {transform:final+' perspective(700px) translate3d(0,-1%,0) rotateX(3deg) rotateY(-2deg) scale(1.025)',opacity:opacity*.96,filter:'saturate(1.08) contrast(1.06) blur(.25px)',offset:.72,easing:'ease-out'},
+          {transform:final+' perspective(700px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg) scale(1)',opacity,filter:'saturate(1.08) contrast(1.06)',offset:1}
+        ],{duration:1350,easing:'linear'});
       }
-      await asdDelay(900);
+      await asdDelay(reduced?50:1400);
       if(!asdAutoValid(epoch))return false;
       asdLanding=false;asdOverlay.classList.remove('asd-landing');asdLandingAnimation=null;
       return true;
