@@ -2838,7 +2838,7 @@ body.popup-open #homeBtnMain{
 <script src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" type="module"></script>
 <script nomodule="" src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
 <model-viewer camera-controls="" camera-orbit="0deg 100deg 2.6m" camera-target="0m 0.015m 0m" environment-image="neutral" exposure="1.35" id="mv" interaction-prompt="none" shadow-intensity="0" src="lens_clear.glb" tone-mapping="aces" touch-action="pan-y">
-<span slot="hotspot-blue-ray-center" data-position="0m 0m 0m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
+<span slot="hotspot-blue-ray-center" data-position="-0.00000054m 0.01998847m 0.01281169m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
 </model-viewer>
 <div id="lensDragHint" aria-hidden="true"><span>←</span><span>→</span></div>
 <div id="bottomBtns">
@@ -2963,7 +2963,6 @@ body.popup-open #homeBtnMain{
     let allMaterialBackup = null;
     let beamAnimToken = 0;
     let beamGeom = null;
-    let beamAnchorPosition = "";
     let beamProjectionRaf = 0;
     let asdAngle = 20;
     let asdLastDir = -1;
@@ -3469,24 +3468,16 @@ body.popup-open #homeBtnMain{
       beamHit?.setAttribute('opacity','0.90');
     }
 
-    // Project the actual 3D model center into the SVG overlay on every camera change.
+    // Actual anterior optical apex of lens_clear.glb, obtained from its mesh
+    // vertices and node transforms (not the center of the bounding box).
     function projectBlueRayCenter(rect){
-      let point = null;
       try{
-        const c = mv.getBoundingBoxCenter?.();
-        if(c && [c.x,c.y,c.z].every(Number.isFinite)){
-          const position = `${c.x}m ${c.y}m ${c.z}m`;
-          if(position !== beamAnchorPosition){
-            mv.updateHotspot?.({name:'hotspot-blue-ray-center', position});
-            beamAnchorPosition = position;
-          }
-          const p = mv.queryHotspot?.('hotspot-blue-ray-center')?.canvasPosition;
-          if(p && Number.isFinite(p.x) && Number.isFinite(p.y)){
-            point = {x:rect.left+p.x,y:rect.top+p.y};
-          }
+        const p = mv.queryHotspot?.('hotspot-blue-ray-center')?.canvasPosition;
+        if(p && Number.isFinite(p.x) && Number.isFinite(p.y)){
+          return {x:rect.left+p.x,y:rect.top+p.y};
         }
       }catch(e){}
-      return point || {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+      return null;
     }
 
     function scheduleBeamProjection(){
@@ -3507,6 +3498,8 @@ body.popup-open #homeBtnMain{
       if(!w || !h) return;
       const clamp = (v, min, max)=> Math.max(min, Math.min(max, v));
       const center = projectBlueRayCenter(rect);
+      if(!center){ beamGeom = null; [beamIn,beamOut,beamBend,beamHit].forEach(el=>el?.setAttribute('opacity','0')); return; }
+      if(!beamGeom) syncBeamVisibility();
       const lensCx = (center.x - svgRect.left) / w * 100;
       const lensCy = (center.y - svgRect.top) / h * 100;
       const rx = clamp((rect.width / w) * 100 * 0.24, 8, 40);
@@ -3553,7 +3546,7 @@ body.popup-open #homeBtnMain{
       const token = beamAnimToken;
       if(!beamGeom) updateBeams();
       syncBeamVisibility();
-      if(!(bluePanelOpen && blueOn)) return;
+      if(!(bluePanelOpen && blueOn) || !beamGeom) return;
       beamHit.setAttribute('opacity','0.92');
       animateDraw(beamIn, beamGeom?.in, 180, 0, token);
       animateDraw(beamOut, beamGeom?.out, 220, 120, token);
@@ -3605,7 +3598,6 @@ body.popup-open #homeBtnMain{
         applyTargetStr(BLUE_PANEL_TARGET_STR);
 
         beamGeom = null;
-        beamAnchorPosition = '';
         __patchBeamsForSafari();
         __forceSvgRedraw();
         setTimeout(()=>{
@@ -4251,7 +4243,7 @@ body.popup-open #homeBtnMain{
     setupLensDragHint();
 
     mv.addEventListener('camera-change', scheduleBeamProjection);
-    mv.addEventListener('load', ()=>{ beamAnchorPosition = ''; scheduleBeamProjection(); });
+    mv.addEventListener('load', scheduleBeamProjection);
     window.addEventListener('resize', ()=>{ scheduleBeamProjection(); 
       if(!tutorialLayer.classList.contains('show')) return;
       if(tutLeft.style.display === 'block') showTut(1);
