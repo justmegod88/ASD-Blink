@@ -1204,7 +1204,7 @@
       transition: top .45s ease, opacity .35s ease, background .35s ease, transform .45s ease;
       overflow:hidden;
     }
-    .cf-box-top{ z-index:0; background:rgba(255,255,255,.04); }
+    .cf-box-top{ z-index:1; background:rgba(255,255,255,.04); }
     .cf-box-bottom{ z-index:0; background:rgba(255,255,255,.02); }
     .cf-target-a{
       position:absolute; left:50%; transform:translate(-50%,-50%); font-size:60px; line-height:1; font-weight:800; letter-spacing:-2px;
@@ -1217,15 +1217,15 @@
     #comfortScene.mode-default .cf-box-top, #comfortScene.mode-default .cf-box-bottom{ top:0; opacity:.92; transform:translateX(-50%); }
     #comfortScene.mode-default .cf-box-top{ background:rgba(255,255,255,.07); }
     #comfortScene.mode-default .cf-box-bottom{ background:rgba(255,255,255,.03); }
-    #comfortScene.mode-default .cf-a-red{ top:20%; opacity:.18; transform:translate(-50%,-50%); animation:none; color:#4ade80; }
-    #comfortScene.mode-default .cf-a-blue{ top:80%; opacity:.88; transform:translate(-50%,-50%); animation:none; color:#cbd5e1; }
+    #comfortScene.mode-default .cf-a-red{ top:50%; opacity:.18; transform:translate(-50%,-50%); animation:none; color:#4ade80; }
+    #comfortScene.mode-default .cf-a-blue{ top:50%; opacity:.88; transform:translate(-50%,-50%); animation:none; color:#cbd5e1; }
     #comfortScene.mode-off .cf-box-top{ top:0; opacity:0; transform:translateX(-50%); }
     #comfortScene.mode-off .cf-box-bottom{ top:0; opacity:.98; transform:translateX(-50%); background:rgba(255,255,255,.14); }
     #comfortScene.mode-off .cf-a-red{ top:50%; opacity:0; transform:translate(-50%,-50%); animation:none; color:#4ade80; }
     #comfortScene.mode-off .cf-a-blue{ top:50%; opacity:.98; transform:translate(-50%,-50%); color:#ffffff; animation:none; }
     #comfortScene.mode-on .cf-box-top{ top:-26px; opacity:.98; background:rgba(205,245,228,.22); animation:none; box-shadow:0 10px 18px rgba(2,6,23,.08), inset 0 0 0 1px rgba(255,255,255,.18), 0 0 0 1px rgba(160,220,200,.22); border-bottom:1px solid rgba(255,255,255,.30); }
     #comfortScene.mode-on .cf-box-bottom{ top:0; opacity:.98; background:rgba(255,255,255,.14); transform:translateX(-50%); box-shadow:0 10px 18px rgba(2,6,23,.06), inset 0 0 0 1px rgba(255,255,255,.16); }
-    #comfortScene.mode-on .cf-a-red{ top:34%; opacity:1; transform:translate(-50%,-50%); color:#4ade80; animation:none; }
+    #comfortScene.mode-on .cf-a-red{ top:50%; opacity:1; transform:translate(-50%,-50%); color:#4ade80; animation:none; }
     #comfortScene.mode-on .cf-a-blue{ top:50%; opacity:1; transform:translate(-50%,-50%); color:#60a5fa; }
     #comfortScene.mode-on #cfTargetStage{
       background:transparent;
@@ -2677,10 +2677,8 @@ body.popup-open #homeBtnMain{
 <div id="comfortCameraFallback">카메라를 사용할 수 없는 환경입니다.<br/>기본 시뮬레이션으로 확인해 주세요.</div>
 </div>
 <div id="cfTargetStage">
-<div class="cf-target-box cf-box-top"></div>
-<div class="cf-target-box cf-box-bottom"></div>
-<div class="cf-target-a cf-a-red">A</div>
-<div class="cf-target-a cf-a-blue">A</div>
+<div class="cf-target-box cf-box-top"><div class="cf-target-a cf-a-red">A</div></div>
+<div class="cf-target-box cf-box-bottom"><div class="cf-target-a cf-a-blue">A</div></div>
 </div>
 <div class="cf-guide-line red" id="cfLineRed"></div>
 <div class="cf-guide-line blue" id="cfLineBlue"></div>
@@ -4026,8 +4024,8 @@ body.popup-open #homeBtnMain{
       const mobile = w <= 560;
       const tablet = w <= 820 && w > 560;
 
-      const eyeLeft = { x: w * 0.318, y: h * 0.468 };
-      const eyeRight = { x: w * 0.718, y: h * 0.468 };
+      const eyeLeft = { x: w * (mobile ? 0.28 : 0.318), y: h * (mobile ? 0.45 : 0.468) };
+      const eyeRight = { x: w * 0.718, y: h * (mobile ? 0.45 : 0.468) };
 
       const cardW = mobile ? 82 : (tablet ? 92 : 98);
       const cardH = mobile ? 138 : (tablet ? 150 : 160);
@@ -4053,16 +4051,7 @@ body.popup-open #homeBtnMain{
           cfBoxBottom.style.transform = 'translateX(-50%)';
         }
 
-        if(cfARed){
-          cfARed.style.left = '50%';
-          cfARed.style.top = '34%';
-          cfARed.style.transform = `translate(-50%,-50%) translateY(${redFloatOffset}px)`;
-        }
-        if(cfABlue){
-          cfABlue.style.left = '50%';
-          cfABlue.style.top = '50%';
-          cfABlue.style.transform = 'translate(-50%,-50%)';
-        }
+        // Each A is a child of its own card and stays at its center.
       }
 
       if(modeOff){
@@ -4075,16 +4064,7 @@ body.popup-open #homeBtnMain{
           cfBoxBottom.style.transform = 'translateX(-50%)';
         }
 
-        if(cfARed){
-          cfARed.style.left = '50%';
-          cfARed.style.top = '50%';
-          cfARed.style.transform = 'translate(-50%,-50%)';
-        }
-        if(cfABlue){
-          cfABlue.style.left = '50%';
-          cfABlue.style.top = '50%';
-          cfABlue.style.transform = 'translate(-50%,-50%)';
-        }
+        // The two card centers coincide in the no-prism state.
       }
 
       const opticW = mobile ? 244 : (tablet ? 270 : 300);
@@ -4095,8 +4075,6 @@ body.popup-open #homeBtnMain{
       cfOptic.style.width = opticW + 'px';
       cfOptic.style.height = opticH + 'px';
       cfSetCenterPercent(cfOptic, opticCx, opticCy, rect);
-
-      const cardRightCenterX = cardCx;
 
       if(modeOn){
         cfLineRed.style.opacity = '1';
@@ -4119,23 +4097,11 @@ body.popup-open #homeBtnMain{
         cfLineRed.style.opacity = '1';
         cfLineBlue.style.opacity = '1';
 
-        cfPlaceLine(
-          cfLineRed,
-          cardRightCenterX,
-          cardCy,
-          eyeLeft.x,
-          eyeLeft.y,
-          rect
-        );
-
-        cfPlaceLine(
-          cfLineBlue,
-          cardRightCenterX,
-          cardCy,
-          eyeRight.x,
-          eyeRight.y,
-          rect
-        );
+        const mergedA = cfABlue.getBoundingClientRect();
+        const x = mergedA.left + mergedA.width / 2 - rect.left;
+        const y = mergedA.top + mergedA.height / 2 - rect.top;
+        cfPlaceLine(cfLineRed, eyeLeft.x, eyeLeft.y, x, y, rect);
+        cfPlaceLine(cfLineBlue, eyeRight.x, eyeRight.y, x, y, rect);
       }
     }
 
