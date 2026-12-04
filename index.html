@@ -49,6 +49,11 @@
       z-index:1;
     }
 
+    /* Lift only the rendered lens while the PVP information card is visible. */
+    #mv{transition:transform .24s ease;}
+    #mv.pvp-lens-lift{transform:translateY(-24px);}
+    @media(prefers-reduced-motion:reduce){#mv{transition:none;}}
+
     #lensDragHint{
       position:fixed; top:50%; left:50%; z-index:2;
       width:min(82vw, 72vh); transform:translate(-50%,-50%);
@@ -3121,6 +3126,7 @@ body.popup-open #homeBtnMain{
       pvpSimOverlay?.setAttribute('aria-hidden', 'true');
       pvpOverlay.classList.toggle('show', show);
       pvpBig.classList.toggle('show', show);
+      mv.classList.toggle('pvp-lens-lift', show);
       if(show) startPVPMicro(); else stopPVPMicro();
       if(pvpConfirm){
         pvpConfirm.style.display = 'none';
