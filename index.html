@@ -49,6 +49,20 @@
       z-index:1;
     }
 
+    #lensDragHint{
+      position:fixed; top:50%; left:50%; z-index:2;
+      width:min(82vw, 72vh); transform:translate(-50%,-50%);
+      display:flex; justify-content:space-between; align-items:center;
+      pointer-events:none; opacity:0; transition:opacity .2s ease;
+    }
+    #lensDragHint.show{ opacity:1; }
+    #lensDragHint span{
+      display:grid; place-items:center; width:clamp(32px, 7vw, 44px); aspect-ratio:1;
+      border-radius:50%; background:rgba(255,255,255,.94); color:var(--acuvue-blue);
+      box-shadow:0 2px 12px rgba(0,58,112,.18);
+      font-size:clamp(20px, 5vw, 28px); font-weight:700;
+    }
+
     #missionBarWrap{
       position:fixed;
       left:12px;
@@ -2748,8 +2762,9 @@ body.popup-open #homeBtnMain{
 </div>
 <script src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" type="module"></script>
 <script nomodule="" src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
-<model-viewer camera-controls="" camera-orbit="0deg 100deg 2.6m" camera-target="0m 0.015m 0m" environment-image="neutral" exposure="1.35" id="mv" shadow-intensity="0" src="lens_clear.glb" tone-mapping="aces" touch-action="pan-y">
+<model-viewer camera-controls="" camera-orbit="0deg 100deg 2.6m" camera-target="0m 0.015m 0m" environment-image="neutral" exposure="1.35" id="mv" interaction-prompt="none" shadow-intensity="0" src="lens_clear.glb" tone-mapping="aces" touch-action="pan-y">
 </model-viewer>
+<div id="lensDragHint" aria-hidden="true"><span>←</span><span>→</span></div>
 <div id="bottomBtns">
 <button id="btnReset" title="처음 위치로">↺</button>
 <button class="btn primary" id="modeLens">투명 렌즈 모드</button>
@@ -4081,6 +4096,51 @@ body.popup-open #homeBtnMain{
     document.getElementById('tutNext2')?.addEventListener('click', ()=>showTut(3));
     document.getElementById('tutDone')?.addEventListener('click', ()=>{ hideTut(); sessionStorage.setItem('asd_tutorial_done','1'); });
     window.addEventListener('load', ()=>{});
+    function setupLensDragHint(){
+      const params = new URLSearchParams(window.location.search);
+      const directMode = (params.get('mode') || params.get('demo') || '').trim().toLowerCase();
+      if(['asd', 'prism', 'blue'].includes(directMode)) return;
+
+      const hint = document.getElementById('lensDragHint');
+      const listeners = new AbortController();
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const duration = 1600;
+      let frame;
+      let originalOrbit;
+
+      function stopHint(){
+        listeners.abort();
+        cancelAnimationFrame(frame);
+        hint.classList.remove('show');
+        if(originalOrbit !== undefined) applyOrbitStr(originalOrbit);
+      }
+
+      for(const event of ['pointerdown', 'keydown', 'wheel']){
+        window.addEventListener(event, stopHint, { capture:true, passive:true, signal:listeners.signal });
+      }
+
+      mv.addEventListener('load', ()=>{
+        const orbit = getOrbitSafe();
+        if(!orbit || currentMode !== 'lens') return stopHint();
+
+        hint.classList.add('show');
+        const start = performance.now();
+
+        function moveLens(now){
+          const progress = Math.min((now - start) / duration, 1);
+          if(progress === 1) return stopHint();
+          if(!reducedMotion.matches){
+            originalOrbit ??= mv.cameraOrbit;
+            const offset = -0.15 * Math.sin(progress * 2 * Math.PI);
+            applyOrbit({ ...orbit, theta:orbit.theta + offset });
+          }
+          frame = requestAnimationFrame(moveLens);
+        }
+        frame = requestAnimationFrame(moveLens);
+      }, { once:true, signal:listeners.signal });
+    }
+    setupLensDragHint();
+
     mv.addEventListener('camera-change', ()=>{ if(bluePanelOpen && blueOn) updateBeams(); });
     window.addEventListener('resize', ()=>{ if(bluePanelOpen && blueOn) updateBeams(); 
       if(!tutorialLayer.classList.contains('show')) return;
