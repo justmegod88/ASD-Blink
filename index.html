@@ -2531,6 +2531,16 @@ body.popup-open #homeBtnMain{
 #pvpDragHint{position:absolute;top:3%;left:50%;transform:translateX(-50%);width:58%;box-sizing:border-box;text-align:center;white-space:nowrap;padding:clamp(4px,1.3vw,7px) 6px;background:#f9fdff;color:#075780;border:1px solid #d3e3ef;border-radius:99px;font-size:clamp(8px,2.3vw,10px);font-weight:750;pointer-events:none;box-shadow:0 2px 7px #174f7420;z-index:2;}
 #pvpDragHint span{font-size:13px;margin-right:3px;}
 </style>
+<style id="asd-vision-preview-v1">
+#asdVisionPreview{position:absolute;top:12px;right:12px;z-index:9;width:clamp(108px,32%,170px);box-sizing:border-box;padding:8px 7px 7px;background:#fff;border:1px solid #d1e2f2;border-radius:14px;box-shadow:0 5px 18px rgba(11,31,51,.20);text-align:center;pointer-events:none;overflow:hidden;color:#005eb8;}
+#asdOverlay.camera-on #asdVisionPreview{display:none;}
+#asdVisionPreview .asdVisionTitle{font-size:clamp(9px,2.6vw,12px);font-weight:750;line-height:1.2;white-space:nowrap;}
+#asdVisionPreview .asdVisionSample{overflow:hidden;margin:5px 0 4px;background:#f5f9fd;border-radius:7px;}
+#asdVisionSampleImage{display:block;width:100%;height:auto;transition:filter .22s ease;filter:blur(2px);}
+#asdVisionState{display:block;white-space:nowrap;border-radius:99px;background:#eaf2fc;color:#245b99;font-size:clamp(9px,2.4vw,11px);line-height:1.4;font-weight:750;padding:3px 2px;}
+#asdVisionPreview[data-stable="true"] #asdVisionState{background:#e6f4ee;color:#176848;}
+@media(max-width:380px){#asdVisionPreview{top:9px;right:9px;padding:6px 5px 5px;border-radius:12px;}}
+</style>
 <style id="prism-clear-label-layer-v2">
 /* Keep both letters above every frosted card, while JS tracks the card centers. */
 #cfTargetStage .cf-target-a{z-index:3;transition:opacity .2s ease,color .25s ease !important;pointer-events:none;}
@@ -2651,6 +2661,17 @@ body.popup-open #homeBtnMain{
 <img alt="Upper eyelid overlay" id="asdUpperLid" onerror="this.style.display='none';" src="upper_lid.png"/>
 <div id="asdBlinkLid"><div id="asdLidTop"></div><div id="asdLidBot"></div></div>
 <div id="asdAngleBadge">좌측 20° 회전 발생</div>
+<div id="asdVisionPreview" aria-label="시야 변화 예시" data-stable="false">
+  <div class="asdVisionTitle">소비자가 보는 시야 예시</div>
+  <div class="asdVisionSample">
+    <svg id="asdVisionSampleImage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 72" role="img" aria-label="ACUVUE 선명한 일상 예시 이미지">
+      <rect width="160" height="72" fill="#f5f9fd"/>
+      <text x="80" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="-.8" fill="#123b60">ACUVUE</text>
+      <text x="80" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="600" fill="#294b67">선명한 일상</text>
+    </svg>
+  </div>
+  <span id="asdVisionState" aria-live="polite">시야 흐림</span>
+</div>
 </div>
 <div id="asdControlBar">
 <button class="asdActionBtn" id="asdRotateBtn" type="button">축회전 유발</button>
@@ -4624,6 +4645,20 @@ function initASDPatch(){
       if (a >= 5) return 1.2;
       return 0.25;
     }
+    function updateASDVisionPreview(){
+      const preview=document.getElementById('asdVisionPreview');
+      const sample=document.getElementById('asdVisionSampleImage');
+      const status=document.getElementById('asdVisionState');
+      if(!preview || !sample || !status)return;
+      const angle=Math.abs(asdAngleValue);
+      const stable=angle===0;
+      // Scale existing illustrative blur to the small sample; not a clinical acuity model.
+      const blur=stable?0:getBlur()*0.67;
+      sample.style.filter=`blur(${blur.toFixed(2)}px)`;
+      preview.dataset.stable=String(stable);
+      const label=stable?'축 안정 · 선명':angle<=5?'흐림 감소':'시야 흐림';
+      if(status.textContent!==label)status.textContent=label;
+    }
     function applyCameraFilter(){
       if (!asdCameraVideo) return;
       const blur = getBlur();
@@ -4687,6 +4722,7 @@ function initASDPatch(){
       asdOverlay.classList.toggle('auto-captured', asdCameraOn && asdMode === 'auto' && asdRearCaptured);
       refreshHint();
       applyCameraFilter();
+      updateASDVisionPreview();
     }
 
 
