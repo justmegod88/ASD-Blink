@@ -3553,23 +3553,37 @@ body.popup-open #homeBtnMain{
       const hx = lensCx;
       const hy = lensCy;
 
-      const inX1 = 0;
-      const inY1 = clamp(hy - (m * hx), 0, 100);
-      const outX2 = 100;
-      const outY2 = clamp(hy + (m * (outX2 - hx)), 0, 100);
-      // Determine the outward side from two projected points on the lens axis,
-      // not from the camera angle sign. This stays correct on either side.
+      // Determine which side is the convex front surface from projected
+      // model coordinates. Incident light must come from that side;
+      // transmitted light must be drawn BEHIND the model on the other side.
       const axisBase = mv.queryHotspot?.('hotspot-blue-axis-base')?.canvasPosition;
       const axisDx = axisBase && Number.isFinite(axisBase.x)
         ? center.x - (rect.left + axisBase.x) : 0;
+      // A small deadband prevents left/right flicker around a frontal view.
+      const frontRight = Math.abs(axisDx) > 0.75 ? axisDx > 0 : beamGeom?.in?.x1 === 100;
+      const inX1 = frontRight ? 100 : 0;
+      const outX2 = frontRight ? 0 : 100;
+      const slope = frontRight ? -m : m;
+      const inY1 = clamp(hy + slope * (inX1 - hx), 0, 100);
+      const outY2 = clamp(hy + slope * (outX2 - hx), 0, 100);
       const reflectDir = clamp(axisDx / Math.max(1, rect.width * 0.035), -1, 1);
       const bendX2 = clamp(hx + reflectDir * rx * 0.85, 0, 100);
       const bendY2 = clamp(hy - ry * 0.60, 18, 100);
 
       const previous = beamGeom;
       const near = (a,b)=>Math.abs(a-b)<0.005;
-      if(previous && near(previous.in.x2,hx) && near(previous.in.y2,hy)
+      if(previous && previous.in.x1 === inX1 && near(previous.in.x2,hx) && near(previous.in.y2,hy)
         && near(previous.bend.x2,bendX2) && near(previous.bend.y2,bendY2)) return;
+
+      // Mirror the optical gradients along with the rays.
+      for(const id of ['beamInGrad','beamOutGradBack']){
+        const gradient = document.getElementById(id);
+        gradient?.setAttribute('x1', frontRight ? '100%' : '0%');
+        gradient?.setAttribute('x2', frontRight ? '0%' : '100%');
+      }
+      const reflectionGradient = document.getElementById('beamReflectGrad');
+      reflectionGradient?.setAttribute('x1', reflectDir < 0 ? '100%' : '0%');
+      reflectionGradient?.setAttribute('x2', reflectDir < 0 ? '0%' : '100%');
 
       beamIn.setAttribute('x1', inX1); beamIn.setAttribute('y1', inY1);
       beamIn.setAttribute('x2', hx);   beamIn.setAttribute('y2', hy);
