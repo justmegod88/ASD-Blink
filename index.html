@@ -3537,7 +3537,11 @@ body.popup-open #homeBtnMain{
       const inY1 = clamp(hy - (m * hx), 0, 100);
       const outX2 = 100;
       const outY2 = clamp(hy + (m * (outX2 - hx)), 0, 100);
-      const bendX2 = clamp(hx - rx * 0.55, 0, 100);
+      // Mirror the illustrative reflected beam as the lens is viewed from the opposite side.
+      // Ease through a vertical reflection near the front instead of jumping across.
+      const theta = getOrbitSafe()?.theta ?? 0;
+      const reflectDir = -clamp(Math.sin(theta) / Math.sin(15 * Math.PI / 180), -1, 1);
+      const bendX2 = clamp(hx + reflectDir * rx * 0.55, 0, 100);
       const bendY2 = clamp(hy - ry * 0.60, 18, 100);
 
       const previous = beamGeom;
