@@ -1003,6 +1003,7 @@
       #detailPage #openVisionBtn{font-size:16px;min-height:55px;}
     }
     /* Live relative-depth mask: preserve the original camera layers as fallback. */
+    #detailPage #screen.mf-scene-unavailable::after{content:"원본 시야 이미지 로딩 불가";position:absolute;inset:0;display:grid;place-items:center;color:#dce7f5;background:#142c45;font-size:13px;font-weight:600;z-index:1001;pointer-events:none;}
     #detailPage #depthStatus{display:none;position:absolute;top:9px;right:9px;z-index:1000;background:rgba(10,35,60,.85);color:#fff;border:1px solid rgba(255,255,255,.38);border-radius:8px;padding:5px 8px;font-size:10px;font-weight:650;pointer-events:none;line-height:1.3;}
     #detailPage #screen.depth-active #depthStatus{display:block;}
     #detailPage #screen.depth-ready #depthStatus{border-color:#7cddc2;}
@@ -1854,9 +1855,12 @@ self.onmessage=async({data})=>{
     function setFallbackScene(index) {
       currentSceneIndex = index;
       const scene = scenePool[currentSceneIndex];
-      fallbackImg.src = scene;
-      fallbackImgBlur.src = scene;
-      fallbackImgNearBlur.src = scene;
+      screen.classList.remove('mf-scene-unavailable');
+      [fallbackImg,fallbackImgBlur,fallbackImgNearBlur].forEach(img=>{
+        img.dataset.originalScene=scene;
+        img.dataset.originalRetry='0';
+        img.src=scene;
+      });
     }
 
     function applyRegisteredMarks(root = document.body) {
@@ -1908,6 +1912,7 @@ self.onmessage=async({data})=>{
         const incoming=await navigator.mediaDevices.getUserMedia({ video: { facingMode: {ideal:'environment'},width:{ideal:960},height:{ideal:720} }, audio: false });
         if(request!==cameraRequest||!visionModal.classList.contains('open')){incoming.getTracks().forEach(t=>t.stop());return;}
         stream=incoming;
+        screen.classList.remove('mf-scene-unavailable');
         cam.srcObject = stream;
         camBlur.srcObject = stream;
         camNearBlur.srcObject = stream;
@@ -1954,13 +1959,24 @@ self.onmessage=async({data})=>{
     });
 
     window.addEventListener('pagehide',stopCamera);
-    // Keep the embedded sample available if deployed image files are missing.
-    [fallbackImg,fallbackImgBlur,fallbackImgNearBlur].forEach(img=>{
+    // Never substitute a different scene for an approved MF1/MF2/MF3 image.
+    // The original deployment directory is a secondary source, if accessible.
+    const originalMFDirectory='https://acuvue-vision.com/astig/MF/';
+    const sampleLayers=[fallbackImg,fallbackImgBlur,fallbackImgNearBlur];
+    sampleLayers.forEach(img=>{
       img.addEventListener('error',()=>{
-        const inline=img.dataset.inlineSrc;
-        if(inline&&img.src!==inline)img.src=inline;
+        if(!img.dataset.originalScene)return;
+        if(img.dataset.originalRetry!=='1'){
+          img.dataset.originalRetry='1';
+          const originalUrl=new URL(img.dataset.originalScene,originalMFDirectory).href;
+          if(img.src!==originalUrl){img.src=originalUrl;return;}
+        }
+        if(img===fallbackImg&&!stream){
+          screen.classList.add('mf-scene-unavailable');
+        }
       });
     });
+    fallbackImg.addEventListener('load',()=>screen.classList.remove('mf-scene-unavailable'));
     applyRegisteredMarks();
     setFallbackScene(0);
     updateAll();
