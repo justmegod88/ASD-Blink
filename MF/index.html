@@ -655,32 +655,43 @@
     }
     #detailPage .fishbowl .layer.base{filter:url(#fishbowlFilter)}
     #detailPage .explain{
-      border:1px solid #d9e2ee;
+      border:1px solid #d9e5f2;
       border-radius:18px;
-      padding:14px;
-      background:#fafbfc;
-      color:#73839a;
-      font-weight:900;
+      padding:12px;
+      background:linear-gradient(135deg,#f5f9fe 0%,#fff 100%);
+      color:#30485f;
+      font-weight:600;
       font-size:13px;
-      line-height:1.55;
+      line-height:1.5;
       position:relative;
     }
-    #detailPage .explain strong{color:#234767}
-    #detailPage .explainTopBar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+    #detailPage .explainTopBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+    #detailPage .explainTopBar strong{color:#173b60;font-size:14px;font-weight:800;letter-spacing:-.035em;display:flex;align-items:center;gap:7px;}
+    #detailPage .explainTopBar strong::before{content:"";width:3px;height:15px;border-radius:2px;background:#005eb8;flex:none;}
     #detailPage .inlineCamBtn{
       margin:0;
-      min-width:56px;
-      width:56px;
-      height:56px;
-      padding:0;
+      min-width:0;
+      width:auto;
+      height:34px;
+      padding:0 10px;
       display:inline-flex;
       align-items:center;
       justify-content:center;
-      border-radius:18px;
+      gap:5px;
+      border-radius:10px;
+      font-size:11px;
+      font-weight:750;
+      white-space:nowrap;
+      color:#005eb8;
+      border-color:#c9def2;
+      background:#fff;
     }
+    #detailPage .inlineCamBtn.primary{background:#005eb8;color:#fff;border-color:#005eb8;box-shadow:none;}
+    #detailPage .inlineCamBtn .camStateOn,#detailPage .inlineCamBtn.primary .camStateOff{display:none;}
+    #detailPage .inlineCamBtn.primary .camStateOn{display:inline;}
     #detailPage .inlineCamBtn .cam-icon{
-      width:24px;
-      height:24px;
+      width:17px;
+      height:17px;
       display:block;
       stroke:currentColor;
       stroke-width:2.1;
@@ -689,18 +700,25 @@
       stroke-linejoin:round;
       pointer-events:none;
     }
-    #detailPage .tagRow{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px}
+    #detailPage .tagRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:3px;background:#eaf1f8;border:1px solid #e0e9f3;border-radius:12px;}
     #detailPage .tag{
-      display:inline-flex;
+      display:flex;
       align-items:center;
       justify-content:center;
-      padding:6px 12px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:900;
+      min-width:0;
+      min-height:35px;
+      padding:6px 2px;
+      border-radius:9px;
+      font-size:clamp(10px,2.85vw,13px);
+      font-weight:750;
+      white-space:nowrap;
+      letter-spacing:-.045em;
+      -webkit-tap-highlight-color:transparent;
     }
-    #detailPage .tagBtn{cursor:pointer; transition:.18s ease; background:#f2f6fb; border:1px solid #dde5ef; color:#67788f; box-shadow:none}
-    #detailPage .tagBtn.active{background:linear-gradient(180deg,#dcebff 0%, #cfe3ff 100%); border-color:#9dbfed; color:#0f5aa6; box-shadow:inset 0 1px 0 rgba(255,255,255,.95)}
+    #detailPage .tagBtn{cursor:pointer;transition:background .18s ease,color .18s ease; background:transparent;border:1px solid transparent;color:#51677f;box-shadow:none;}
+    #detailPage .tagBtn.active{background:#005eb8;border-color:#005eb8;color:#fff;box-shadow:0 2px 5px rgba(0,94,184,.15);}
+    #detailPage .tagBtn:focus-visible,#detailPage .inlineCamBtn:focus-visible{outline:2px solid #0077d4;outline-offset:2px;}
+    #detailPage #explainConclusion{margin:10px 0 0;padding:9px 10px;border-left:3px solid #005eb8;border-radius:0 9px 9px 0;background:#eaf3fc;color:#284762;font-size:12px;font-weight:600;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em;}
     #detailPage .modalFootnote{
       margin-top:12px;
       text-align:left;
@@ -783,9 +801,11 @@
         padding:0 4px 4px;
       }
       #detailPage .visionGrid{grid-template-columns:1fr}
-      #detailPage .explainTopBar{align-items:flex-start; flex-direction:row}
-      #detailPage .inlineCamBtn{min-width:50px; width:50px; height:50px; padding:0}
-      #detailPage .inlineCamBtn .cam-icon{width:22px; height:22px}
+      #detailPage .explainTopBar{align-items:center;flex-direction:row}
+      #detailPage .inlineCamBtn{height:32px;padding:0 8px;}
+      #detailPage .inlineCamBtn .cam-icon{width:16px;height:16px;}
+      #detailPage .explain{padding:10px;}
+      #detailPage #explainConclusion{font-size:11px;}
       #detailPage .modalFootnote{
         font-size:10px;
         margin-top:10px;
@@ -1137,10 +1157,11 @@
                   <path d="M4.5 8.5h3l1.4-2h6.2l1.4 2h3A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5V10A1.5 1.5 0 0 1 4.5 8.5Z"></path>
                   <circle cx="12" cy="13.5" r="3.6"></circle>
                 </svg>
+                <span class="camStateOff">카메라</span><span class="camStateOn">카메라 ON</span>
               </button>
             </div>
-            <div class="tagRow" id="explainTags"></div>
-            <div class="muted" id="explainConclusion" style="margin-top:12px;"></div>
+            <div class="tagRow" id="explainTags" role="group" aria-label="동공과 광학부 크기 비교"></div>
+            <div class="muted" id="explainConclusion" aria-live="polite"></div>
           </div>
         </div>
 
@@ -1344,6 +1365,7 @@
         btn.type = 'button';
         btn.className = `tag tagBtn${activeState === item.key ? ' active' : ''}`;
         btn.textContent = item.label;
+        btn.setAttribute('aria-pressed', String(activeState === item.key));
         btn.addEventListener('click', () => {
           modalPreviewState = item.key;
 
