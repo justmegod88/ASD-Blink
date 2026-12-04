@@ -2533,7 +2533,35 @@ body.popup-open #homeBtnMain{
 </style>
 <style id="asd-camera-flow-v1">
 #asdOverlay.camera-on.asd-landing #asdCameraGuide,#asdOverlay.camera-on.asd-landing #asdActiveZones{animation:asdLensArrival 1350ms ease-out both;transform-origin:50% 52%;}
-@keyframes asdLensArrival{0%,58%{opacity:0;}82%{opacity:.65;}100%{opacity:1;}}
+@keyframes asdLensArrival{0%{opacity:1;}100%{opacity:1;}}
+/* The visible camera lens is the guide circle, not the model lens PNG. */
+#asdOverlay.camera-on.asd-landing #asdGuideCircle{animation:asdCameraLensSwoop 1350ms linear both;will-change:transform,opacity,filter;}
+@keyframes asdCameraLensSwoop{
+  0%{transform:translate(-50%,-50%) translate(27%,-33%) perspective(650px) rotateX(30deg) rotateY(-24deg) scale(1.85);opacity:0;filter:blur(3px);animation-timing-function:cubic-bezier(.16,.65,.26,1);}
+  34%{transform:translate(-50%,-50%) translate(4%,-7%) perspective(650px) rotateX(12deg) rotateY(-9deg) scale(1.19);opacity:.95;filter:blur(.7px);animation-timing-function:cubic-bezier(.18,.6,.35,1);}
+  78%{transform:translate(-50%,-50%) translate(0,-.6%) perspective(650px) rotateX(2deg) rotateY(-1deg) scale(1.018);opacity:.96;filter:blur(0);animation-timing-function:ease-out;}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:.96;filter:blur(0);}
+}
+#asdOverlay.camera-on.asd-landing #asdGuideAxis,
+#asdOverlay.camera-on.asd-landing .asdGuideDot,
+#asdOverlay.camera-on.asd-landing #asdGuideSideLeft,
+#asdOverlay.camera-on.asd-landing #asdGuideSideRight{animation:asdArrivalMarks 1350ms linear both;}
+@keyframes asdArrivalMarks{0%,64%{opacity:0;}90%,100%{opacity:1;}}
+#asdOverlay.camera-on.asd-preparing #asdCameraGuide,
+#asdOverlay.camera-on.asd-preparing #asdAngleBadge{opacity:0;}
+#asdCaptureImage{transition:filter .22s ease;}
+#asdOverlay.camera-on.asd-result-hold #asdGuideAxis{border-top-style:solid;border-top-color:#8cf5c8;filter:drop-shadow(0 0 5px #1bcf91);}
+#asdOverlay.camera-on.asd-result-hold #asdGuideCircle{border-color:#b5fce3;box-shadow:0 0 0 1px #e9fff4,0 0 18px #40dba888,inset 0 0 12px #b5fce33b;}
+#asdOverlay.camera-on.asd-result-hold #asdGuideCircle::before{animation:asdStableRipple 750ms ease-out both;}
+@keyframes asdStableRipple{0%{transform:scale(.99);border-color:#b5fce3;opacity:.9;}100%{transform:scale(1.12);border-color:#b5fce3;opacity:0;}}
+#asdStableResult{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;align-items:center;gap:9px;white-space:nowrap;padding:9px 15px;background:rgba(255,255,255,.96);color:#075d47;border:1px solid #c7f1df;border-radius:15px;box-shadow:0 5px 18px #0b1f3340;pointer-events:none;}
+#asdStableResult .asdStableCheck{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#07865f;color:#fff;font-size:17px;font-weight:800;}
+#asdStableResult strong{display:block;font-size:clamp(12px,3.5vw,16px);line-height:1.15;}
+#asdStableResult small{display:block;color:#315b52;font-size:clamp(10px,2.8vw,12px);margin-top:3px;}
+#asdOverlay.camera-on.asd-result-hold #asdStableResult{display:flex;animation:asdResultEnter .32s ease-out both;}
+#asdOverlay.camera-on.asd-result-hold #asdAngleBadge{opacity:0;}
+@keyframes asdResultEnter{from{opacity:0;transform:translate(-50%,7px);}to{opacity:1;transform:translate(-50%,0);}}
+@media(prefers-reduced-motion:reduce){#asdOverlay.camera-on.asd-landing #asdGuideCircle,#asdOverlay.camera-on.asd-landing #asdGuideAxis,#asdOverlay.camera-on.asd-landing .asdGuideDot,#asdOverlay.camera-on.asd-landing #asdGuideSideLeft,#asdOverlay.camera-on.asd-landing #asdGuideSideRight,#asdOverlay.camera-on.asd-result-hold #asdGuideCircle::before,#asdOverlay.camera-on.asd-result-hold #asdStableResult{animation-duration:1ms;}}
 #asdOverlay.camera-on.asd-landing #asdAngleBadge{opacity:0;}
 #asdOverlay.asd-landing #asdStatusText{visibility:hidden;}
 #asdOverlay.asd-result-hold #asdMiniFace{display:none;}
@@ -2669,6 +2697,7 @@ body.popup-open #homeBtnMain{
 <img alt="Upper eyelid overlay" id="asdUpperLid" onerror="this.style.display='none';" src="upper_lid.png"/>
 <div id="asdBlinkLid"><div id="asdLidTop"></div><div id="asdLidBot"></div></div>
 <div id="asdAngleBadge">좌측 20° 회전 발생</div>
+<div id="asdStableResult" role="status"><span class="asdStableCheck" aria-hidden="true">✓</span><div><strong>축 안정 완료</strong><small>선명해진 시야를 확인하세요</small></div></div>
 <div id="asdVisionPreview" aria-label="시야 변화 예시">
   <div class="asdVisionTitle">시야</div>
   <div class="asdVisionSample">
@@ -4610,7 +4639,7 @@ function initASDPatch(){
       ++asdEpoch;asdAutoBusy=false;asdRearOpening=false;asdResultHold=false;asdLanding=false;asdBlinkBusy=false;
       clearTimeout(asdHoldTimer);asdHoldTimer=0;
       asdLandingAnimation?.cancel();asdLandingAnimation=null;
-      asdOverlay.classList.remove('asd-landing','asd-result-hold');
+      asdOverlay.classList.remove('asd-landing','asd-result-hold','asd-preparing');
     }
     async function playASDLensArrival(epoch){
       asdLanding=true;asdOverlay.classList.add('asd-landing');updateModeUI();
@@ -4686,10 +4715,11 @@ function initASDPatch(){
     }
     function applyCameraFilter(){
       if (!asdCameraVideo) return;
-      const blur = getBlur();
-      const brightness = Math.max(0.92, 1 - Math.abs(asdAngleValue) * 0.0025).toFixed(2);
-      const liveFilter = `blur(${blur.toFixed(2)}px) saturate(.96) brightness(${brightness})`;
-      const capturedFilter = `blur(${blur.toFixed(2)}px) saturate(.96) brightness(${brightness})`;
+      const angle=Math.abs(asdAngleValue);
+      // Exaggerated, illustrative camera blur for visible before/after comparison.
+      const blur=angle===0?0:Math.min(14,angle*.65);
+      const liveFilter=angle===0?'none':`blur(${blur.toFixed(2)}px)`;
+      const capturedFilter=liveFilter;
 
       if (asdCaptureImage){
         asdCaptureImage.style.filter = capturedFilter;
@@ -4709,7 +4739,7 @@ function initASDPatch(){
       const isStable = Math.abs(asdAngleValue) === 0;
       if(asdResultHold)return '축 안정 완료';
       if(asdLanding)return '렌즈 안착 중…';
-      if(asdRearOpening || (asdAutoBusy && !asdAutoPromptActive))return '카메라 준비 중…';
+      if(asdRearOpening || (asdAutoBusy && !asdAutoPromptActive))return '시작';
       if(!asdCameraOn && asdMode === 'auto') return '시작';
       if(!asdCameraOn) return '눈 깜박임';
       if(asdMode === 'auto'){
@@ -4725,7 +4755,9 @@ function initASDPatch(){
     }
     function refreshHint(){
       if(!asdHint) return;
-      if(Math.abs(asdAngleValue) === 0){
+      if(asdMode==='auto' && (asdRearOpening||asdAutoBusy||asdLanding) && !asdAutoPromptActive && !asdResultHold){
+        asdHint.innerHTML = `<div id="asdInfoBadge">i</div><div class="hintText"><span class="hintTitle">난시 렌즈 축 안정의 중요성</span><span class="hintBody">렌즈의 움직임과 시야 변화를 확인해 보세요.</span></div>`;
+      } else if(Math.abs(asdAngleValue) === 0){
         setASDHintSuccess();
       } else {
         const isAutoPrompt = asdMode === 'auto' && asdCameraOn && asdAutoPromptActive;
@@ -4748,6 +4780,7 @@ function initASDPatch(){
         asdRotateBtn.disabled=asdResultHold||asdLanding||asdRearOpening||asdAutoBusy;
         asdBlinkBtn.classList.toggle('prompting', asdMode === 'auto' && asdAutoPromptActive && Math.abs(asdAngleValue) !== 0);
       }
+      asdOverlay.classList.toggle('asd-preparing', asdMode==='auto' && (asdRearOpening||asdAutoBusy) && !asdLanding && !asdRearCaptured && !asdResultHold);
       asdOverlay.classList.toggle('auto-running', asdCameraOn && asdMode === 'auto' && asdAutoPromptActive);
       asdOverlay.classList.toggle('auto-captured', asdCameraOn && asdMode === 'auto' && asdRearCaptured);
       refreshHint();
