@@ -2524,11 +2524,11 @@ body.popup-open #homeBtnMain{
   }
 </style>
 <style id="pvp-gif-interaction-v2">
-#pvpBig.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-sizing:border-box;width:min(49vw,270px);height:min(49vw,270px);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,94,184,.38),0 12px 35px rgba(12,66,108,.23),inset 0 0 12px #fff;backdrop-filter:none;animation:none;}
+#pvpBig.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-sizing:border-box;width:var(--pvp-micro-size,min(37vw,210px));height:var(--pvp-micro-size,min(37vw,210px));border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,94,184,.38),0 12px 35px rgba(12,66,108,.23),inset 0 0 12px #fff;backdrop-filter:none;animation:none;}
 #pvpBig.dragging{cursor:grabbing;}
 #pvpBig:focus-visible{outline:3px solid #005eb8;outline-offset:3px;}
 #pvpBig img{pointer-events:none;-webkit-user-drag:none;transform:scale(1);}
-#pvpDragHint{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;background:rgba(249,253,255,.91);color:#075780;border:1px solid rgba(0,94,184,.14);border-radius:99px;font-size:10px;font-weight:750;pointer-events:none;box-shadow:0 2px 7px #174f7420;}
+#pvpDragHint{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;background:rgba(249,253,255,.91);color:#075780;border:1px solid rgba(0,94,184,.14);border-radius:99px;font-size:clamp(8px,2.3vw,10px);font-weight:750;pointer-events:none;box-shadow:0 2px 7px #174f7420;}
 #pvpDragHint span{font-size:13px;margin-right:3px;}
 </style>
 <style id="prism-clear-label-layer-v2">
@@ -2584,9 +2584,9 @@ body.popup-open #homeBtnMain{
 </div>
 <div id="thHint"></div>
 </div>
-<div id="pvpBig" tabindex="0" role="group" aria-label="PVP 수분 유지 확대경. 드래그하거나 방향키로 이동">
+<div id="pvpBig" tabindex="0" role="group" aria-label="PVP 수분 유지 확대경. 드래그 또는 방향키로 이동, 두 손가락 또는 더하기 빼기 키로 크기 조절">
 <img alt="PVP 습윤인자 확대 애니메이션" id="pvpBigImg" draggable="false" onerror="this.onerror=null; this.src='PVP.png';" src="https://d1qldkl5c71vyf.cloudfront.net/astig/PVP.gif"/>
-<div id="pvpDragHint"><span aria-hidden="true">↔</span> 확대경 이동</div>
+<div id="pvpDragHint">이동 · 핀치 확대/축소</div>
 </div>
 <div id="pvpOverlay">
 <button aria-label="닫기" id="pvpCloseBtn" type="button">×</button>
@@ -3965,16 +3965,86 @@ body.popup-open #homeBtnMain{
     pvpCloseBtn?.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); closePVP(false); });
     pvpCloseBtn?.addEventListener('touchend', (e)=>{ e.preventDefault(); e.stopPropagation(); closePVP(false); }, { passive:false });
     // Interactive micrograph is anchored to the actual 3D lens mesh.
-    let pvpMicroRAF = 0, pvpMicroPointer = null, pvpMicroOffset = {x:0,y:0};
-    function setPVPMicroAnchor(x,y){
+    let pvpMicroRAF = 0, pvpMicroOffset = {x:0,y:0};
+    const pvpMicroPointers = new Map();
+    let pvpMicroPinch = null, pvpMicroScale = 0.37;
+    function pvpMicroViewport(){
+      return Math.min(window.visualViewport?.width || document.documentElement.clientWidth,
+        window.visualViewport?.height || document.documentElement.clientHeight);
+    }
+    function pvpMicroHit(x,y){
       try{
-        const hit = mv.positionAndNormalFromPoint?.(x,y);
-        if(!hit || !hit.position || !hit.normal) return false;
-        const p=hit.position, n=hit.normal;
-        if(![p.x,p.y,p.z,n.x,n.y,n.z].every(Number.isFinite)) return false;
+        const hit=mv.positionAndNormalFromPoint?.(x,y);
+        if(!hit?.position || !hit?.normal)return null;
+        const p=hit.position,n=hit.normal;
+        return [p.x,p.y,p.z,n.x,n.y,n.z].every(Number.isFinite)?hit:null;
+      }catch(e){return null;}
+    }
+    // Require an inner circle to stay on the actual lens mesh. Only the
+    // outer band of the magnifier may extend past the lens silhouette.
+    function pvpMicroSafeHit(x,y){
+      const hit=pvpMicroHit(x,y);
+      if(!hit)return null;
+      const inset=pvpBig.offsetWidth*0.32;
+      for(let i=0;i<8;i++){
+        const t=i*Math.PI/4;
+        if(!pvpMicroHit(x+Math.cos(t)*inset,y+Math.sin(t)*inset))return null;
+      }
+      return hit;
+    }
+    function pvpMicroAnchorPoint(){
+      const point=mv.queryHotspot?.('hotspot-pvp-micro')?.canvasPosition;
+      if(point && Number.isFinite(point.x) && Number.isFinite(point.y)){
+        const r=mv.getBoundingClientRect();
+        return {x:r.left+point.x,y:r.top+point.y};
+      }
+      const r=pvpBig.getBoundingClientRect();
+      return {x:r.left+r.width/2,y:r.top+r.height/2};
+    }
+    function pvpMicroCommitHit(hit){
+      try{
+        const p=hit.position,n=hit.normal;
         mv.updateHotspot({name:'hotspot-pvp-micro',position:`${p.x}m ${p.y}m ${p.z}m`,normal:`${n.x}m ${n.y}m ${n.z}m`});
         return true;
       }catch(e){return false;}
+    }
+    function setPVPMicroAnchor(x,y){
+      let hit=pvpMicroSafeHit(x,y);
+      if(hit)return pvpMicroCommitHit(hit);
+      const from=pvpMicroAnchorPoint();
+      hit=pvpMicroSafeHit(from.x,from.y);
+      if(!hit)return false;
+      // Approach the rim smoothly instead of jumping or losing the anchor.
+      let lo=0,hi=1;
+      for(let i=0;i<5;i++){
+        const t=(lo+hi)/2;
+        const candidate=pvpMicroSafeHit(from.x+(x-from.x)*t,from.y+(y-from.y)*t);
+        if(candidate){lo=t;hit=candidate;}else hi=t;
+      }
+      return pvpMicroCommitHit(hit);
+    }
+    function fitPVPMicroAnchor(){
+      const a=pvpMicroAnchorPoint();
+      if(pvpMicroSafeHit(a.x,a.y))return true;
+      // Find the closest interior point after changing the diameter.
+      for(let ring=1;ring<=6;ring++){
+        const distance=pvpBig.offsetWidth*0.12*ring;
+        for(let i=0;i<8;i++){
+          const t=i*Math.PI/4;
+          const hit=pvpMicroSafeHit(a.x+Math.cos(t)*distance,a.y+Math.sin(t)*distance);
+          if(hit)return pvpMicroCommitHit(hit);
+        }
+      }
+      return false;
+    }
+    function resizePVPMicro(scale,fit=true){
+      const old=pvpMicroScale, unit=pvpMicroViewport();
+      pvpMicroScale=Math.max(0.27,Math.min(0.47,scale));
+      pvpBig.style.setProperty('--pvp-micro-size',Math.min(250,unit*pvpMicroScale)+'px');
+      if(fit && !fitPVPMicroAnchor() && pvpMicroScale>old){
+        pvpMicroScale=old;
+        pvpBig.style.setProperty('--pvp-micro-size',Math.min(250,unit*old)+'px');
+      }
     }
     function projectPVPMicro(){
       if(!pvpOn || !pvpBig.classList.contains('show')){pvpMicroRAF=0;return;}
@@ -4007,41 +4077,74 @@ body.popup-open #homeBtnMain{
     function startPVPMicro(){
       stopPVPMicro();
       try{mv.updateHotspot?.({name:'hotspot-pvp-micro',position:'0m 0.03498818m 0.00941125m',normal:'0m 0m 1m'});}catch(e){}
+      resizePVPMicro(0.37,false);
       pvpBig.style.left='50%';pvpBig.style.top='48%';
       pvpMicroRAF=requestAnimationFrame(projectPVPMicro);
     }
     function stopPVPMicro(){
       if(pvpMicroRAF)cancelAnimationFrame(pvpMicroRAF);
       pvpMicroRAF=0;
-      if(pvpMicroPointer!==null){try{pvpBig.releasePointerCapture(pvpMicroPointer);}catch(e){}}
-      pvpMicroPointer=null;pvpBig.classList.remove('dragging');
+      const ids=[...pvpMicroPointers.keys()];
+      pvpMicroPointers.clear();pvpMicroPinch=null;
+      for(const id of ids){try{pvpBig.releasePointerCapture(id);}catch(e){}}
+      pvpBig.classList.remove('dragging');
+    }
+    function pvpMicroDistance(){
+      const [a,b]=pvpMicroPointers.values();
+      return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;
+    }
+    function pvpMicroRebaseDrag(){
+      const p=pvpMicroPointers.values().next().value;
+      if(!p)return;
+      const r=pvpBig.getBoundingClientRect();
+      pvpMicroOffset={x:p.x-r.left-r.width/2,y:p.y-r.top-r.height/2};
     }
     pvpBig?.addEventListener('pointerdown',e=>{
-      if(pvpMicroPointer!==null)return;
+      if(pvpMicroPointers.size>=2)return;
       e.preventDefault();e.stopPropagation();
-      const r=pvpBig.getBoundingClientRect();
-      pvpMicroOffset={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
-      pvpMicroPointer=e.pointerId;pvpBig.setPointerCapture(e.pointerId);pvpBig.classList.add('dragging');
+      pvpMicroPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      try{pvpBig.setPointerCapture(e.pointerId);}catch(err){}
+      pvpBig.classList.add('dragging');
+      if(pvpMicroPointers.size===2){
+        pvpMicroPinch={distance:Math.max(1,pvpMicroDistance()),scale:pvpMicroScale};
+      }else pvpMicroRebaseDrag();
     });
     pvpBig?.addEventListener('pointermove',e=>{
-      if(e.pointerId!==pvpMicroPointer)return;
+      if(!pvpMicroPointers.has(e.pointerId))return;
       e.preventDefault();e.stopPropagation();
-      setPVPMicroAnchor(e.clientX-pvpMicroOffset.x,e.clientY-pvpMicroOffset.y);
+      pvpMicroPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pvpMicroPinch && pvpMicroPointers.size===2){
+        resizePVPMicro(pvpMicroPinch.scale*pvpMicroDistance()/pvpMicroPinch.distance);
+      }else{
+        setPVPMicroAnchor(e.clientX-pvpMicroOffset.x,e.clientY-pvpMicroOffset.y);
+      }
     });
     function finishPVPMicroDrag(e){
-      if(e.pointerId!==pvpMicroPointer)return;
-      e.stopPropagation();pvpMicroPointer=null;pvpBig.classList.remove('dragging');
+      if(!pvpMicroPointers.has(e.pointerId))return;
+      e.stopPropagation();
+      pvpMicroPointers.delete(e.pointerId);pvpMicroPinch=null;
+      if(pvpMicroPointers.size)pvpMicroRebaseDrag();
+      else pvpBig.classList.remove('dragging');
     }
     pvpBig?.addEventListener('pointerup',finishPVPMicroDrag);
     pvpBig?.addEventListener('pointercancel',finishPVPMicroDrag);
     pvpBig?.addEventListener('lostpointercapture',finishPVPMicroDrag);
     pvpBig?.addEventListener('click',e=>e.stopPropagation());
+    pvpBig?.addEventListener('wheel',e=>{
+      e.preventDefault();e.stopPropagation();
+      resizePVPMicro(pvpMicroScale+(e.deltaY<0?0.025:-0.025));
+    },{passive:false});
     pvpBig?.addEventListener('keydown',e=>{
+      if(['+','=','-'].includes(e.key)){
+        e.preventDefault();e.stopPropagation();
+        resizePVPMicro(pvpMicroScale+(e.key==='-'?-0.025:0.025));return;
+      }
       const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
       if(!delta)return;e.preventDefault();e.stopPropagation();
       const r=pvpBig.getBoundingClientRect();
       setPVPMicroAnchor(r.left+r.width/2+delta[0],r.top+r.height/2+delta[1]);
     });
+    window.addEventListener('resize',()=>{if(pvpOn && pvpBig.classList.contains('show'))resizePVPMicro(pvpMicroScale);});
     pvpOverlay?.addEventListener('click', (e)=>{ e.stopPropagation(); });
     pvpVisionOpen?.addEventListener('click', (e)=>{ e.stopPropagation(); openPVPSimulator(); });
     pvpVisionOpen?.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPVPSimulator(); } });
