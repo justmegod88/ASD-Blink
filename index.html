@@ -1303,7 +1303,7 @@
       filter:drop-shadow(0 3px 8px rgba(15,23,42,.18));
     }
     #cfLineBlue{ transition:none !important; }
-    #cfLineRed{ transition:top .35s ease, width .35s ease, opacity .25s ease; }
+    #cfLineRed{ transition:opacity .25s ease; }
     .cf-guide-line.red{ border-color:rgba(74,222,128,.82); }
     .cf-guide-line.blue{ border-color:rgba(96,165,250,.82); }
     #comfortScene.mode-default .cf-guide-line{ opacity:0; }
@@ -3976,10 +3976,6 @@ body.popup-open #homeBtnMain{
         if(!comfortOverlay.classList.contains('show') || !comfortScene.classList.contains('mode-on')){ stopComfortModeOnMotion(); return; }
         const wave = Math.sin((ts % COMFORT_FLOAT_PERIOD) / COMFORT_FLOAT_PERIOD * Math.PI * 2);
         const offset = wave * COMFORT_FLOAT_AMPLITUDE;
-        if(cfBoxTop) cfBoxTop.style.transform = `translateX(-50%) translateY(${offset}px)`;
-        if(cfARed) cfARed.style.transform = `translate(-50%,-50%) translateY(${offset}px)`;
-        if(cfBoxBottom) cfBoxBottom.style.transform = 'translateX(-50%)';
-        if(cfABlue) cfABlue.style.transform = 'translate(-50%,-50%)';
         positionComfortInteractiveElements(offset);
         comfortMotionRaf = requestAnimationFrame(animate);
       };
@@ -4043,9 +4039,6 @@ body.popup-open #homeBtnMain{
       const baseCardCy = h * 0.50;
       const cardCy = baseCardCy;
 
-      const redCardCenterY = baseCardCy - 60;
-      const blueCardCenterY = baseCardCy + 60;
-
       cfTargetStage.style.width = cardW + 'px';
       cfTargetStage.style.height = cardH + 'px';
       cfSetCenterPercent(cfTargetStage, cardCx, cardCy, rect);
@@ -4053,7 +4046,7 @@ body.popup-open #homeBtnMain{
       if(modeOn){
         if(cfBoxTop){
           cfBoxTop.style.top = '-26px';
-          cfBoxTop.style.transform = 'translateX(-50%)';
+          cfBoxTop.style.transform = `translateX(-50%) translateY(${redFloatOffset}px)`;
         }
         if(cfBoxBottom){
           cfBoxBottom.style.top = '0px';
@@ -4063,7 +4056,7 @@ body.popup-open #homeBtnMain{
         if(cfARed){
           cfARed.style.left = '50%';
           cfARed.style.top = '34%';
-          cfARed.style.transform = 'translate(-50%,-50%)';
+          cfARed.style.transform = `translate(-50%,-50%) translateY(${redFloatOffset}px)`;
         }
         if(cfABlue){
           cfABlue.style.left = '50%';
@@ -4109,29 +4102,17 @@ body.popup-open #homeBtnMain{
         cfLineRed.style.opacity = '1';
         cfLineBlue.style.opacity = '1';
 
-        const blueStartX = eyeRight.x;
-        const blueStartY = eyeRight.y;
+        // Use the actual rendered glyph centers, including CSS transitions
+        // and the floating animation, rather than fixed card offsets.
+        const greenA = cfARed.getBoundingClientRect();
+        const blueA = cfABlue.getBoundingClientRect();
+        const greenX = greenA.left + greenA.width / 2 - rect.left;
+        const greenY = greenA.top + greenA.height / 2 - rect.top;
+        const blueX = blueA.left + blueA.width / 2 - rect.left;
+        const blueY = blueA.top + blueA.height / 2 - rect.top;
 
-        const redStartX = eyeLeft.x;
-        const redStartY = eyeLeft.y;
-
-        cfPlaceLine(
-          cfLineRed,
-          redStartX,
-          redStartY,
-          cardRightCenterX,
-          redCardCenterY,
-          rect
-        );
-
-        cfPlaceLine(
-          cfLineBlue,
-          blueStartX,
-          blueStartY,
-          cardRightCenterX,
-          blueCardCenterY,
-          rect
-        );
+        cfPlaceLine(cfLineRed, eyeLeft.x, eyeLeft.y, greenX, greenY, rect);
+        cfPlaceLine(cfLineBlue, eyeRight.x, eyeRight.y, blueX, blueY, rect);
       }
 
       if(modeOff){
