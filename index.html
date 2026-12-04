@@ -2839,6 +2839,7 @@ body.popup-open #homeBtnMain{
 <script nomodule="" src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
 <model-viewer camera-controls="" camera-orbit="0deg 100deg 2.6m" camera-target="0m 0.015m 0m" environment-image="neutral" exposure="1.35" id="mv" interaction-prompt="none" shadow-intensity="0" src="lens_clear.glb" tone-mapping="aces" touch-action="pan-y">
 <span slot="hotspot-blue-ray-center" data-position="0.00000000m 0.01998818m 0.01281169m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
+<span slot="hotspot-blue-axis-base" data-position="0.00000000m 0.01998818m -0.01258875m" data-normal="0m 0m 1m" aria-hidden="true" style="width:1px;height:1px;opacity:0;pointer-events:none;"></span>
 </model-viewer>
 <div id="lensDragHint" aria-hidden="true"><span>←</span><span>→</span></div>
 <div id="bottomBtns">
@@ -3537,11 +3538,13 @@ body.popup-open #homeBtnMain{
       const inY1 = clamp(hy - (m * hx), 0, 100);
       const outX2 = 100;
       const outY2 = clamp(hy + (m * (outX2 - hx)), 0, 100);
-      // Mirror the illustrative reflected beam as the lens is viewed from the opposite side.
-      // Ease through a vertical reflection near the front instead of jumping across.
-      const theta = getOrbitSafe()?.theta ?? 0;
-      const reflectDir = -clamp(Math.sin(theta) / Math.sin(15 * Math.PI / 180), -1, 1);
-      const bendX2 = clamp(hx + reflectDir * rx * 0.55, 0, 100);
+      // Determine the outward side from two projected points on the lens axis,
+      // not from the camera angle sign. This stays correct on either side.
+      const axisBase = mv.queryHotspot?.('hotspot-blue-axis-base')?.canvasPosition;
+      const axisDx = axisBase && Number.isFinite(axisBase.x)
+        ? center.x - (rect.left + axisBase.x) : 0;
+      const reflectDir = clamp(axisDx / Math.max(1, rect.width * 0.035), -1, 1);
+      const bendX2 = clamp(hx + reflectDir * rx * 0.85, 0, 100);
       const bendY2 = clamp(hy - ry * 0.60, 18, 100);
 
       const previous = beamGeom;
