@@ -2502,6 +2502,32 @@ body.popup-open #homeBtnMain{
         #asdHeaderTitle, #comfortTitle { font-size:21px; }
       }
     </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"/>
+<style id="popup-title-typography-v3">
+  /* Title-only typography: compact, clean Korean sans with consistent weight. */
+  #asdHeaderTitle, #comfortTitle, #blueSimTitle, #pvpTitle,
+  #pvpSimTitle, #blueInfoTop, #blueInfoTop b,
+  #asdHint .hintTitle, .comfort-info-title, #blueSimMessageTitle {
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif !important;
+    font-weight:800 !important;
+    letter-spacing:-.035em !important;
+    line-height:1.26 !important;
+    word-break:keep-all;
+  }
+  #asdHeaderTitle, #comfortTitle, #blueSimTitle {
+    font-size:clamp(19px,5.2vw,24px) !important;
+  }
+  #pvpTitle { font-size:clamp(18px,4.7vw,22px) !important; }
+  #blueInfoTop { font-size:clamp(16px,4.3vw,19px) !important; }
+  #pvpSimTitle { font-size:clamp(16px,4.3vw,19px) !important; }
+  #asdHint .hintTitle, .comfort-info-title, #blueSimMessageTitle {
+    font-size:clamp(15px,4vw,17px) !important;
+  }
+  #asdHeaderSubTitle, #comfortSubTitle, #blueSimSubTitle {
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+    font-weight:650; letter-spacing:.065em;
+  }
+</style>
 </head>
 <body>
 <div id="missionBarWrap">
