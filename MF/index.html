@@ -963,6 +963,45 @@
       }
     }
 
+    /* MF detail controls: retain the original eye/lens panels and overlay geometry. */
+    #detailPage .brand{background:linear-gradient(110deg,#082f80,#005eb8);font-weight:750;letter-spacing:-.035em;padding-right:60px;padding-left:60px;line-height:1.35;}
+    #detailPage .brand .page-back-btn{width:34px;height:34px;border-radius:11px;right:12px;box-shadow:none;}
+    #detailPage .brand .page-back-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+    #detailPage .heroTitle{font-weight:700;line-height:1.6;letter-spacing:-.035em;}
+    #detailPage .heroTitle .accent{font-weight:800;color:#005eb8;}
+    #detailPage .heroTitle .titleNote{font-weight:500;color:#65778b;line-height:1.55;margin-top:9px;}
+    #detailPage .spec{gap:18px;margin-top:16px;}
+    #detailPage .spec .label{font-weight:650;color:#28445f;letter-spacing:-.035em;}
+    #detailPage .spec .value{min-width:0;font-weight:750;color:#005eb8;font-variant-numeric:tabular-nums;}
+    #detailPage .spec .scale{font-weight:550;color:#718398;}
+    #detailPage .spec .sliderBlock{gap:7px;}
+    #detailPage .compactLabel{font-weight:700;font-size:12px;box-shadow:none;color:#005eb8;}
+    #detailPage .switchWrap{border:1px solid #d6e2ee;background:rgba(241,246,251,.96);box-shadow:none;}
+    #detailPage .pillBtn{font-weight:700;color:#62778d;}
+    #detailPage .pillBtn.active{background:#005eb8;box-shadow:0 2px 6px #005eb825;}
+    #detailPage #addSlider[hidden]{display:none;}
+    #detailPage .addSegments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:1px solid #dce7f2;border-radius:13px;padding:4px;background:#edf3f9;}
+    #detailPage .addSegment{appearance:none;border:1px solid transparent;border-radius:9px;background:transparent;color:#60748b;font:inherit;font-size:13px;font-weight:650;letter-spacing:-.035em;min-width:0;min-height:40px;padding:4px 1px;white-space:nowrap;cursor:pointer;}
+    #detailPage .addSegment.active{background:#005eb8;color:#fff;border-color:#005eb8;box-shadow:0 2px 5px #005eb825;}
+    #detailPage .addSegment:focus-visible,#detailPage .pillBtn:focus-visible,#detailPage #openVisionBtn:focus-visible{outline:2px solid #0076cc;outline-offset:3px;}
+    #detailPage .messageBox{border-radius:16px;padding:14px 16px;border:1px solid #dce7f3;box-shadow:none;background:#f0f6fc;}
+    #detailPage .messageTitle{font-size:clamp(13px,2.1vw,18px);font-weight:600;line-height:1.6;}
+    #detailPage .messageTitle strong,#detailPage .messageTitle .emphasisLine{font-weight:750;}
+    #detailPage .visionCard{padding:0;border:0;background:transparent;box-shadow:none;border-radius:17px;}
+    #detailPage .visionTrigger{display:block;}
+    #detailPage #openVisionBtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;width:100%;padding:12px 16px;border-radius:15px;background:linear-gradient(110deg,#005eb8,#064b99);border:1px solid #0055a5;box-shadow:0 5px 14px #005eb820;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.15;}
+    #detailPage #openVisionBtn svg{width:23px;height:23px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;}
+    #detailPage #openVisionBtn .visionArrow{width:17px;height:17px;margin-left:3px;}
+    #detailPage .visionLaunchNote{font-size:11px;font-weight:500;text-align:center;color:#65778b;margin:7px 0 0;}
+    @media(max-width:720px){
+      #detailPage .brand{font-size:12px;padding-left:43px;padding-right:43px;min-height:40px;display:flex;align-items:center;justify-content:center;}
+      #detailPage .brand .page-back-btn{right:7px;width:30px;height:30px;}
+      #detailPage .heroTitle{font-size:15px;}
+      #detailPage .spec .label,#detailPage .spec .value{font-size:15px;}
+      #detailPage .addSegment{font-size:clamp(10px,3.3vw,13px);}
+      #detailPage .messageTitle{font-size:13px;}
+      #detailPage #openVisionBtn{font-size:16px;min-height:55px;}
+    }
 </style>
 </head>
 <body>
@@ -1042,7 +1081,7 @@
 
       <section class="hero">
         <div class="brand">아큐브 183개 동공 사이즈별 광학부
-        <button class="page-back-btn" type="button" aria-label="뒤로가기" onclick="goBackMainPage(event)">←</button>
+        <button class="page-back-btn" type="button" aria-label="뒤로가기" onclick="goBackMainPage(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
 </div>
         <h1 class="heroTitle">
           <span class="accent">원용도수</span>와 <span class="accent">가입도</span>에 따라 달라지는 <span class="accent">동공</span>.
@@ -1091,8 +1130,12 @@
                   <div class="label">가입도(나이)</div>
                   <div class="value" id="addValue">Mid</div>
                 </div>
-                <input id="addSlider" type="range" min="0" max="2" step="1" value="1" aria-label="가입도 슬라이더">
-                <div class="scale"><span>Low(40대)</span><span>Mid(50대)</span><span>High(60대)</span></div>
+                <input id="addSlider" type="range" min="0" max="2" step="1" value="1" aria-label="가입도 슬라이더" hidden>
+                <div class="addSegments" role="group" aria-label="가입도 선택">
+                  <button class="addSegment" data-add="0" type="button" aria-pressed="false">Low(40대)</button>
+                  <button class="addSegment active" data-add="1" type="button" aria-pressed="true">Mid(50대)</button>
+                  <button class="addSegment" data-add="2" type="button" aria-pressed="false">High(60대)</button>
+                </div>
               </div>
             </div>
 
@@ -1108,11 +1151,12 @@
 
       <section class="visionCard">
         <div class="visionTrigger">
-          <div>
-            <h3>Vision Simulator</h3>
-            <div class="muted">버튼을 눌러 시야 시뮬레이션을 확인하세요.</div>
-          </div>
-          <button class="btn primary" id="openVisionBtn" type="button">시뮬레이터<br>열기</button>
+          <button class="btn primary" id="openVisionBtn" type="button" aria-label="Vision Simulator 시뮬레이터 열기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Vision Simulator</span>
+            <svg class="visionArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <div class="visionLaunchNote">버튼을 눌러 시야 시뮬레이션을 확인하세요.</div>
         </div>
       </section>
 
@@ -1510,6 +1554,11 @@
       lastOpticMM = opticMM;
       sphereValue.textContent = formatSphere(getSphereValue());
       addValue.textContent = formatAdd(getAddIndex());
+      document.querySelectorAll('#detailPage .addSegment').forEach(btn=>{
+        const active=Number(btn.dataset.add)===getAddIndex();
+        btn.classList.toggle('active',active);
+        btn.setAttribute('aria-pressed',String(active));
+      });
       drawEyeOverlay(pupilMM, opticMM);
       drawLensOverlay(pupilMM, opticMM);
       updateVisionEffect(pupilMM, opticMM);
@@ -1559,6 +1608,12 @@
 
     sphereSlider.addEventListener('input', updateAll);
     addSlider.addEventListener('input', updateAll);
+    document.querySelectorAll('#detailPage .addSegment').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        addSlider.value=btn.dataset.add;
+        addSlider.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    });
     onBtn.addEventListener('click', () => { designMode = 'on'; updateAll(); });
     offBtn.addEventListener('click', () => { designMode = 'off'; updateAll(); });
 
